@@ -28,12 +28,11 @@ A comprehensive RSS feed management web application built with Go, Gin, Gorm, an
 - **Cascade Deletion**: When a feed is deleted, all associated items are automatically deleted (database-level cascade)
 
 ### Logging
-- **In-Memory Logging**: 
-  - Real-time feed fetch logs
-  - Success and error tracking
-  - Maximum 1000 log entries (oldest entries automatically removed)
+- **Redis-backed feed fetch logs**:
+  - Success and error tracking for each feed fetch attempt
+  - Maximum 1000 entries (oldest entries automatically removed)
   - Detailed information: created/updated item counts, error messages
-  - Accessible via `/logs` route (authenticated users only)
+  - Accessible via authenticated UI pages: `/admin/feed-fetching-log` and `/admin/zerolog`
 
 ### Background Processing
 - **Automatic Feed Fetching**: 
@@ -53,7 +52,7 @@ A comprehensive RSS feed management web application built with Go, Gin, Gorm, an
 
 ## Prerequisites
 
-- Go 1.19 or later
+- Go 1.25 or later
 - PostgreSQL database
 - Node.js and npm (for testing)
 
@@ -69,31 +68,33 @@ The easiest way to run the application is using Docker Compose:
    cd go-rss-ui
    ```
 
-2. Start the application and PostgreSQL database:
-   ```bash
-   docker-compose up -d
-   ```
+2. Start the application (choose one compose file):
+   - Local dev (bundled Postgres + Redis):
+     ```bash
+     docker compose -f docker-compose.with-infra.yml up -d
+     ```
+   - Production (expects external infra network + shared Postgres/Redis):
+     ```bash
+     docker compose -f docker-compose.yml up -d
+     ```
 
-3. Run database migrations:
-   ```bash
-   docker-compose exec app ./go-rss-ui migrate
-   ```
+3. Database migrations run automatically on container startup (see `docker-entrypoint.sh`).
 
-4. (Optional) Seed default admin user:
+4. (Optional) Seed default admin user (local dev):
    ```bash
-   docker-compose exec app ./go-rss-ui users-seed
+   docker compose -f docker-compose.with-infra.yml exec app ./go-rss-ui users-seed
    ```
 
 The application will be available at `http://localhost:8082`.
 
-To stop the application:
+To stop the application (local dev):
 ```bash
-docker-compose down
+docker compose -f docker-compose.with-infra.yml down
 ```
 
-To view logs:
+To view logs (local dev):
 ```bash
-docker-compose logs -f app
+docker compose -f docker-compose.with-infra.yml logs -f app
 ```
 
 ### Option 2: Manual Installation
@@ -121,7 +122,7 @@ docker-compose logs -f app
    export GO_RSS_UI_DB_NAME=yourdb
    export GO_RSS_UI_DB_PORT=5432
    export GO_RSS_UI_DB_SSLMODE=disable
-   export GO_RSS_UI_DB_TIMEZONE=UTC
+   export GO_RSS_UI_DB_TIMEZONE=Asia/Shanghai
    export GO_RSS_UI_SESSION_SECRET=replace-with-a-long-random-secret-at-least-32-characters
    ```
 
@@ -231,62 +232,101 @@ The application supports several CLI commands:
 - `go run . migrate` - Run pending database migrations (goose)
 - `go run . migrate-status` - Show database migration status
 - `go run . migrate-down` - Roll back the last database migration
-- `go run . automigrate` - Create tables in database using AutoMigrate
-- `go run . users-seed` - Create default admin user
-- `go run . feeds-seed` - Create default RSS feeds
-- `go run . feeds-fetch` - Fetch and process all RSS feeds (creates/updates items)
-- `go run . execute-sql "SELECT * FROM feeds"` - Execute SQL query (provide query as argument)
-- `go run . execute-sql` - Execute SQL query interactively (reads from stdin)
-- `go run . users-clear` - Clear all users from database
+- `go run . automigrate` - Runs migrations (same as `migrate`, goose)
 - `go run . db-create` - Create the application database
 - `go run . db-drop` - Drop the application database
+- `go run . db-dump-structure` - Dump database schema to `structure.sql` (schema-only)
+- `go run . drop-all-tables` - Drop all tables from the current database
+- `go run . users-seed` - Create default admin user
+- `go run . users-create` - Create a user interactively (reads from stdin)
+- `go run . users-clear` - Clear all data from the users table
+- `go run . feeds-seed` - Create default RSS feeds
+- `go run . feeds-fetch` - Fetch and process all RSS feeds (creates/updates items)
+- `go run . execute-sql "SELECT * FROM feeds"` - Execute a SQL query (argument form)
+- `go run . execute-sql` - Execute a SQL query interactively (reads from stdin until `;` or Ctrl+D)
 
-## API Endpoints
+## Routes (UI + REST API)
 
-### Public Routes
+### Public UI
 - `GET /` - Home page
-- `GET /login` - Login form
-- `POST /login` - Process login
+- `GET /feeds` - Public feeds list
+- `GET /login` / `POST /login` - Login form and login handler
 - `POST /logout` - Logout
+- `GET /health` and `HEAD /health` - Health checks
 
-### Protected Routes (Require Authentication)
+### Authenticated UI (`/admin/*`)
+Admin pages under `/admin` require authentication:
 
-#### User Management
-- `GET /admin/users` - List all users (with pagination)
-- `GET /admin/users/new` - Show create user form
-- `POST /admin/users` - Create new user
-- `GET /admin/users/:id/edit` - Show edit user form
-- `POST /admin/users/:id/edit` - Update user
-- `POST /admin/users/:id/delete` - Delete user
+#### User management
+- `GET /admin/users`
+- `GET /admin/users/new`
+- `POST /admin/users`
+- `GET /admin/users/:id/edit`
+- `POST /admin/users/:id/edit`
+- `POST /admin/users/:id/delete`
 
-#### Feed Management
-- `GET /admin/feeds` - List all feeds (with pagination)
-- `GET /admin/feeds/new` - Show create feed form
-- `POST /admin/feeds` - Create new feed
-- `POST /admin/feeds/:id/delete` - Delete feed (cascade deletes items)
-- `POST /admin/feeds/delete-all` - Delete all feeds
-- `POST /admin/feeds/seed` - Seed default feeds
+#### Feed management
+- `GET /admin/feeds`
+- `GET /admin/feeds/new`
+- `POST /admin/feeds`
+- `GET /admin/feeds/:id/edit`
+- `POST /admin/feeds/:id/edit`
+- `GET /admin/feeds/:id`
+- `POST /admin/feeds/:id/fetch`
+- `POST /admin/feeds/:id/delete`
+- `POST /admin/feeds/delete-all`
+- `POST /admin/feeds/seed`
 
-#### Item Management
-- `GET /admin/items` - List all items (with pagination)
-- `GET /admin/items/:id` - View item details
-- `POST /admin/items/fetch` - Manually fetch all feeds
-- `POST /admin/items/delete-all` - Delete all items
+#### Item management
+- `GET /admin/items`
+- `GET /admin/items/:id`
+- `POST /admin/items/fetch`
+- `POST /admin/items/delete-all`
 
-#### Logs
-- `GET /logs` - View feed fetch logs (in-memory, max 1000 entries)
+#### Logs / info pages
+- `GET /admin/feed-fetching-log` - Feed fetching logs (latest 1000 entries)
+- `GET /admin/zerolog` - Raw structured logs from Redis
+- `GET /admin/charts` - Charts
+- `GET /admin/info` - Info page
+- `POST /admin/info/dump-db-structure` - Generate `structure.sql`
 
-#### Tools (Cypress Mode Only)
-- `GET /tools` - Tools page (only when `GO_RSS_UI_CYPRESS=true`)
+### Cypress tools UI (only when `GO_RSS_UI_CYPRESS=true`)
+- `GET /test_feeds/*filepath` - Test RSS feed fixtures (served from `./test_feeds`)
+- `GET /tools` - Tools page
 - `POST /tools/clear-all-tables` - Clear all database tables
-- `POST /tools/clear-table` - Clear a specific table (requires `name` parameter: users, feeds, or items)
+- `POST /tools/clear-table` - Clear a specific table (form field `name`: `users`, `feeds`, `items`)
 - `POST /tools/seed-users` - Seed users
+- `POST /tools/seed-users-and-login` - Seed users and log in as admin
 - `POST /tools/seed-feeds` - Seed feeds
-- `POST /tools/automigrate` - Run migrations (AutoMigrate)
-- `POST /tools/migrate` - Run migrations (goose)
 - `POST /tools/drop-db` - Drop database
+- `POST /tools/drop-all-tables` - Drop all tables
 - `POST /tools/create-db` - Create database
+- `POST /tools/automigrate` - Runs migrations (goose)
+- `POST /tools/migrate` - Runs migrations (goose)
+- `POST /tools/dump-db-structure` - Dump schema to `structure.sql`
 - `POST /tools/execute-sql` - Execute SQL queries
+
+### REST API (`/api/v1`) (cookie auth)
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/logout`
+- Protected endpoints (cookie required):
+  - Users:
+    - `GET /api/v1/users`
+    - `POST /api/v1/users`
+    - `GET /api/v1/users/:id`
+    - `PUT /api/v1/users/:id`
+    - `DELETE /api/v1/users/:id`
+  - Feeds:
+    - `GET /api/v1/feeds`
+    - `POST /api/v1/feeds`
+    - `GET /api/v1/feeds/:id`
+    - `PUT /api/v1/feeds/:id`
+    - `DELETE /api/v1/feeds/:id`
+    - `POST /api/v1/feeds/:id/fetch`
+  - Items:
+    - `GET /api/v1/items`
+    - `GET /api/v1/items/:id`
+- Swagger UI: `GET /swagger/*any`
 
 ## Database Models
 
@@ -329,10 +369,6 @@ The application supports several CLI commands:
 
 2. Start the web server for Cypress tests with the required environment variables:
    ```bash
-   # Using air (for hot reload during development)
-   GO_RSS_UI_PORT=8083 GO_RSS_UI_DB_NAME=go_rss_ui_test GO_RSS_UI_CYPRESS=1 air
-
-   # Or using go run
    GO_RSS_UI_PORT=8083 GO_RSS_UI_DB_NAME=go_rss_ui_test GO_RSS_UI_CYPRESS=1 go run . server
    ```
 
@@ -361,54 +397,36 @@ The Cypress tests cover:
 
 ## Example `.env`
 
-See [`.env.example`](/home/foobar/r/sandbox/go-rss-ui/.env.example) for the current variable names and defaults. The application expects `GO_RSS_UI_*` variables such as `GO_RSS_UI_DB_HOST`, `GO_RSS_UI_DATABASE_URL`, `GO_RSS_UI_CYPRESS`, and `GO_RSS_UI_PORT`.
+See [`.env.example`](./.env.example) for the current variable names and defaults. The application expects `GO_RSS_UI_*` variables such as `GO_RSS_UI_DB_HOST`, `GO_RSS_UI_DATABASE_URL`, `GO_RSS_UI_CYPRESS`, and `GO_RSS_UI_PORT`.
 
 ## Project Structure
 
 ```
-go-rss-ui/
-├── main.go              # Application entry point, routes, and handlers
-├── database.go          # Database connection and setup
-├── models.go            # Data models (User, Feed, Item)
-├── commands.go          # CLI commands implementation
-├── config.go            # Configuration management
-├── templates/           # HTML templates
-│   ├── layouts/         # Layout templates
-│   │   └── layout.html  # Main layout
-│   ├── partials/        # Partial templates
-│   │   └── pagination.html
-│   ├── index.html       # Home page
-│   ├── login.html       # Login form
-│   ├── users.html       # User list
-│   ├── create_user.html # Create user form
-│   ├── edit_user.html   # Edit user form
-│   ├── feeds.html       # Feed list
-│   ├── create_feed.html # Create feed form
-│   ├── items.html       # Item list
-│   ├── item.html        # Item details
-│   ├── logs.html        # Logs view
-│   ├── admin.html       # Admin panel
-│   └── tools.html       # Tools page (Cypress mode)
-├── static/              # Static files
-│   └── css/
-│       └── styles.css   # Stylesheet
-├── test_feeds/          # Test RSS feeds
-├── cypress/             # End-to-end tests
-│   ├── e2e/            # Test files
-│   ├── support/        # Custom commands and support files
-│   └── README.md       # Testing documentation
-├── package.json         # Node.js dependencies for testing
-├── cypress.config.js    # Cypress configuration
-└── README.md            # This file
+go-rss-ui-2/
+├── api/                 # REST API + Swagger (/api/v1, /swagger/*any)
+├── app/                 # Logger + app initialization
+├── commands/           # CLI commands
+├── config/             # Env configuration
+├── database/           # DB connection + goose migrations embed
+│   └── migrations/    # goose SQL migrations (*.sql)
+├── handlers/           # UI handlers + Cypress-only tools handlers
+├── models/             # GORM models (User/Feed/Item)
+├── services/           # Feed processing, background worker, stats/logging
+├── templates/          # HTML templates
+├── static/             # Static assets
+├── cypress/            # Cypress e2e tests
+├── router.go           # UI route setup (gin)
+├── cli.go              # CLI argument dispatch
+└── main.go             # Program entry point
 ```
 
 ## Development
 
 ### Adding New Features
 
-1. Update routes in `main.go`
+1. Update routes in `router.go`
 2. Add new templates in `templates/` directory
-3. Update models in `models.go` if needed
+3. Update models in `models/` if needed
 4. Add corresponding Cypress tests in `cypress/e2e/`
 
 ### Database Migrations
@@ -435,7 +453,7 @@ ALTER TABLE feeds DROP COLUMN example;
 
 - **Cascade Deletion**: Implemented at database level using GORM constraints (`constraint:OnDelete:CASCADE`)
 - **Username Uniqueness**: Enforced at both application and database levels
-- **In-Memory Logging**: Thread-safe log storage with automatic size management
+- **Redis-backed Logging**: Feed fetch logs + structured stats stored in Redis
 - **Background Fetching**: Configurable worker pool with concurrent processing
 - **Pagination**: Implemented for users, feeds, and items using the paginate library
 
