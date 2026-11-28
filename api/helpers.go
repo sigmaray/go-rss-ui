@@ -1,4 +1,4 @@
-// This file contains shared REST API helpers for request IDs, validation errors, and database errors.
+// Этот файл содержит общие функции REST API для идентификаторов запросов, ошибок проверки и ошибок базы данных.
 package api
 
 import (
@@ -12,7 +12,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// parseID reads a positive resource ID from the request path.
+// parseID считывает положительный идентификатор ресурса из пути запроса.
 func parseID(c *gin.Context) (uint, bool) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
 	if err != nil || id == 0 {
@@ -22,21 +22,21 @@ func parseID(c *gin.Context) (uint, bool) {
 	return uint(id), true
 }
 
-// validationError writes a client error response for invalid request data.
-// err is the validation failure to format in the HTTP 400 response.
+// validationError формирует ответ об ошибке клиента для некорректных данных запроса.
+// err — ошибка проверки, которую нужно включить в HTTP-ответ 400.
 func validationError(c *gin.Context, err error) {
 	c.JSON(http.StatusBadRequest, ErrorResponse{Error: validation.FormatValidationErrors(err)})
 }
 
-// notFound writes a not-found response for the named resource.
-// resource names the kind of record described by the not-found response.
+// notFound формирует ответ «не найдено» для указанного ресурса.
+// resource — тип записи, указанный в ответе «не найдено».
 func notFound(c *gin.Context, resource string) {
 	c.JSON(http.StatusNotFound, ErrorResponse{Error: resource + " not found"})
 }
 
-// isUniqueConstraintError reports whether err represents a database uniqueness violation.
-// Arguments:
-// err is the database error checked for a duplicate or unique-key violation.
+// isUniqueConstraintError сообщает, является ли err нарушением уникальности базы данных.
+// Параметры:
+// err — ошибка базы данных, проверяемая на дубликат или нарушение уникального ключа.
 func isUniqueConstraintError(err error) bool {
 	if err == nil {
 		return false
@@ -48,9 +48,9 @@ func isUniqueConstraintError(err error) bool {
 		strings.Contains(errStr, "unique constraint failed")
 }
 
-// isNotFound reports whether err represents a missing database record.
-// Arguments:
-// err is the database lookup error checked against GORM's not-found error.
+// isNotFound сообщает, указывает ли err на отсутствующую запись базы данных.
+// Параметры:
+// err — ошибка поиска в базе данных, сравниваемая с ошибкой GORM о ненайденной записи.
 func isNotFound(err error) bool {
 	return errors.Is(err, gorm.ErrRecordNotFound)
 }

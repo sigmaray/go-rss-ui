@@ -1,4 +1,4 @@
-// This file registers the REST API and Swagger routes on the Gin engine.
+// Этот файл регистрирует маршруты REST API и Swagger в Gin.
 package api
 
 import (
@@ -7,9 +7,9 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-// RegisterRoutes mounts REST API and Swagger UI on the router.
-// Arguments:
-// router is the Gin engine on which the API and Swagger routes are registered.
+// RegisterRoutes регистрирует REST API и Swagger UI в маршрутизаторе.
+// Параметры:
+// router — движок Gin, в котором зарегистрированы маршруты API и Swagger.
 func RegisterRoutes(router *gin.Engine) {
 	v1 := router.Group("/api/v1")
 	{

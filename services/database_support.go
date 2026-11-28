@@ -1,4 +1,4 @@
-// This file builds database connection settings and provides helpers for administrative SQL access.
+// Этот файл формирует параметры подключения к БД и функции административного доступа к SQL.
 package services
 
 import (
@@ -12,14 +12,14 @@ import (
 	"gorm.io/gorm"
 )
 
-// ensurePrimaryDatabase creates the configured database when it does not exist.
+// ensurePrimaryDatabase создаёт настроенную базу данных, если она ещё не существует.
 func ensurePrimaryDatabase() {
 	if database.DB == nil {
 		database.Connect()
 	}
 }
 
-// GetAdminDSN returns a connection string for database-level administration.
+// GetAdminDSN возвращает строку подключения для администрирования базы данных.
 func GetAdminDSN() string {
 	host, user, password, _, port := config.GetDBConfig()
 	sslmode := config.GetEnvOrDefault("GO_RSS_UI_DB_SSLMODE", "disable")
@@ -34,18 +34,18 @@ func GetAdminDSN() string {
 	)
 }
 
-// GetAppDSN returns a connection string for the application database.
+// GetAppDSN возвращает строку подключения к базе данных приложения.
 func GetAppDSN() string {
 	return config.GetDSN()
 }
 
-// GetDBName returns the configured application database name.
+// GetDBName возвращает настроенное имя базы данных приложения.
 func GetDBName() string {
 	_, _, _, dbname, _ := config.GetDBConfig()
 	return dbname
 }
 
-// openAdminSQLDB opens a PostgreSQL connection to the administrative database.
+// openAdminSQLDB открывает соединение PostgreSQL с административной базой данных.
 func openAdminSQLDB() (*sql.DB, error) {
 	db, err := gorm.Open(postgres.Open(GetAdminDSN()), &gorm.Config{})
 	if err != nil {
@@ -55,16 +55,16 @@ func openAdminSQLDB() (*sql.DB, error) {
 	return db.DB()
 }
 
-// quoteIdentifier escapes a PostgreSQL identifier for use in SQL statements.
-// Arguments:
-// name is the SQL identifier to escape before embedding in a database statement.
+// quoteIdentifier экранирует идентификатор PostgreSQL для использования в SQL-запросе.
+// Параметры:
+// name — идентификатор SQL, который нужно экранировать перед добавлением в запрос к базе данных.
 func quoteIdentifier(name string) string {
 	return `"` + strings.ReplaceAll(name, `"`, `""`) + `"`
 }
 
-// isUniqueConstraintError reports whether err is a database uniqueness violation.
-// Arguments:
-// err is the database error checked for a duplicate or unique-key violation.
+// isUniqueConstraintError сообщает, является ли err нарушением ограничения уникальности базы данных.
+// Параметры:
+// err — ошибка базы данных, проверяемая на дубликат или нарушение уникального ключа.
 func isUniqueConstraintError(err error) bool {
 	if err == nil {
 		return false

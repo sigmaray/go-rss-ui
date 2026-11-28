@@ -1,4 +1,4 @@
-// This file reads and updates feed-fetch settings and signals schedule changes to the background worker.
+// Этот файл читает и обновляет параметры загрузки лент и сообщает фоновому обработчику об изменениях расписания.
 package services
 
 import (
@@ -16,7 +16,7 @@ const (
 
 var feedScheduleUpdates = make(chan struct{}, 1)
 
-// GetFeedFetchIntervalSeconds returns the global feed-fetch interval setting.
+// GetFeedFetchIntervalSeconds возвращает глобальный интервал загрузки лент.
 func GetFeedFetchIntervalSeconds() int {
 	ensurePrimaryDatabase()
 
@@ -31,12 +31,12 @@ func GetFeedFetchIntervalSeconds() int {
 	return settings.FeedFetchIntervalSeconds
 }
 
-// FeedScheduleUpdates returns the channel signaled when the fetch schedule changes.
+// FeedScheduleUpdates возвращает канал, сигнализирующий об изменении расписания загрузки.
 func FeedScheduleUpdates() <-chan struct{} {
 	return feedScheduleUpdates
 }
 
-// NotifyFeedScheduleChanged signals the background worker to reload its schedule.
+// NotifyFeedScheduleChanged сообщает фоновому обработчику, что нужно перечитать расписание.
 func NotifyFeedScheduleChanged() {
 	select {
 	case feedScheduleUpdates <- struct{}{}:
@@ -44,9 +44,9 @@ func NotifyFeedScheduleChanged() {
 	}
 }
 
-// UpdateFeedFetchIntervalSeconds validates and stores the global fetch interval.
-// Arguments:
-// seconds is the requested global feed-fetch interval in seconds.
+// UpdateFeedFetchIntervalSeconds проверяет и сохраняет глобальный интервал загрузки.
+// Параметры:
+// seconds — запрошенный глобальный интервал загрузки лент в секундах.
 func UpdateFeedFetchIntervalSeconds(seconds int) error {
 	if seconds < 1 || seconds > maxFeedFetchIntervalSeconds {
 		return fmt.Errorf("feed fetch interval must be between 1 and %d seconds", maxFeedFetchIntervalSeconds)

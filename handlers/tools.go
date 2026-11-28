@@ -1,4 +1,4 @@
-// This file provides the Cypress-only tools page and test-mode access check.
+// Этот файл предоставляет страницу инструментов Cypress и проверку доступа в тестовом режиме.
 package handlers
 
 import (
@@ -8,7 +8,7 @@ import (
 	"go-rss-ui/config"
 )
 
-// ShowTools renders the Cypress-only tools page when test mode is enabled.
+// ShowTools отображает страницу инструментов Cypress, если включён тестовый режим.
 func ShowTools(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -20,7 +20,7 @@ func ShowTools(c *gin.Context) {
 	c.HTML(http.StatusOK, "tools.html", data)
 }
 
-// requireCypressMode aborts the request unless Cypress test mode is enabled.
+// requireCypressMode прерывает запрос, если режим Cypress не включён.
 func requireCypressMode(c *gin.Context) bool {
 	if config.IsCypressMode() {
 		return true

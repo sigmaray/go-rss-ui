@@ -1,4 +1,4 @@
-// This file handles public pages and endpoints for home-page items, feeds, and test fixtures.
+// Этот файл обрабатывает общедоступные страницы и конечные точки записей главной страницы, лент и тестовых данных.
 package handlers
 
 import (
@@ -13,19 +13,19 @@ import (
 	"go-rss-ui/validation"
 )
 
-// Home renders the public home page and its feed items.
+// Home отображает общедоступную главную страницу и записи лент.
 func Home(c *gin.Context) {
 	var items []models.Item
 	model := database.DB.Model(&models.Item{}).Preload("Feed").Order("created_at DESC")
 
-	// Filter by feed_id if provided
+	// Отфильтровать по feed_id, если он указан.
 	if feedID := c.Query("feed_id"); feedID != "" {
 		model = model.Where("feed_id = ?", feedID)
 	}
 
 	page := database.Paginator.With(model).Request(c.Request).Response(&items)
 
-	// Sanitize HTML content for each item and convert to template.HTML
+	// Очистить HTML каждой записи и преобразовать его в template.HTML.
 	type ItemWithSanitizedContent struct {
 		models.Item
 		SanitizedContent template.HTML
@@ -38,8 +38,8 @@ func Home(c *gin.Context) {
 		}
 	}
 
-	// Get last 20 feeds that have items (ordered by most recent item created_at)
-	// Get feed IDs with their latest item timestamp, then fetch the feeds
+	// Получить последние 20 лент с записями, отсортированных по времени создания самой новой записи.
+	// Получить идентификаторы лент и время их последних записей, затем загрузить сами ленты.
 	type FeedWithLatestItem struct {
 		FeedID              uint      `gorm:"column:feed_id"`
 		LatestItemCreatedAt time.Time `gorm:"column:latest_item_created_at"`
@@ -53,7 +53,7 @@ func Home(c *gin.Context) {
 		LIMIT 20
 	`).Scan(&feedIDsWithLatest)
 
-	// Extract feed IDs
+	// Извлечь идентификаторы лент.
 	feedIDs := make([]uint, len(feedIDsWithLatest))
 	for i, f := range feedIDsWithLatest {
 		feedIDs[i] = f.FeedID
@@ -61,13 +61,13 @@ func Home(c *gin.Context) {
 
 	var recentFeeds []models.Feed
 	if len(feedIDs) > 0 {
-		// Create a map to preserve order
+		// Создать карту для сохранения порядка.
 		feedMap := make(map[uint]models.Feed)
 		database.DB.Where("id IN ?", feedIDs).Find(&recentFeeds)
 		for _, feed := range recentFeeds {
 			feedMap[feed.ID] = feed
 		}
-		// Reorder according to feedIDs order
+		// Упорядочить согласно последовательности feedIDs.
 		recentFeeds = make([]models.Feed, 0, len(feedIDs))
 		for _, id := range feedIDs {
 			if feed, ok := feedMap[id]; ok {
@@ -76,7 +76,7 @@ func Home(c *gin.Context) {
 		}
 	}
 
-	// Build pagination URL with feed_id if present
+	// Сформировать URL пагинации с feed_id, если он задан.
 	paginationURL := "/"
 	if feedID := c.Query("feed_id"); feedID != "" {
 		paginationURL = fmt.Sprintf("/?feed_id=%s", feedID)
@@ -89,14 +89,14 @@ func Home(c *gin.Context) {
 		"feedID":      c.Query("feed_id"),
 	}
 
-	// Add pagination data
+	// Добавить данные пагинации.
 	data = addPaginationData(data, page, paginationURL, "items")
 
 	data = getTemplateData(c, data)
 	c.HTML(http.StatusOK, "index.html", data)
 }
 
-// PublicFeeds returns the public feed listing as JSON.
+// PublicFeeds возвращает общедоступный список лент в формате JSON.
 func PublicFeeds(c *gin.Context) {
 	var feeds []models.Feed
 	model := database.DB.Model(&models.Feed{}).Order("created_at DESC")
@@ -107,18 +107,18 @@ func PublicFeeds(c *gin.Context) {
 		"feeds": feeds,
 	}
 
-	// Add pagination data
+	// Добавить данные пагинации.
 	data = addPaginationData(data, page, "/feeds", "feeds")
 
 	data = getTemplateData(c, data)
 	c.HTML(http.StatusOK, "all_feeds.html", data)
 }
 
-// TestFeeds serves fixture feeds used by Cypress tests.
+// TestFeeds предоставляет тестовые ленты, используемые тестами Cypress.
 func TestFeeds(c *gin.Context) {
 	filepath := c.Param("filepath")
 
-	// Handle error endpoints
+	// Обработать конечные точки ошибок.
 	if filepath == "/error404.xml" {
 		c.Header("Content-Type", "text/plain")
 		c.String(http.StatusNotFound, "404 Not Found")
@@ -130,6 +130,6 @@ func TestFeeds(c *gin.Context) {
 		return
 	}
 
-	// Serve static file for all other paths
+	// Для остальных путей отдать статический файл.
 	c.File("./test_feeds" + filepath)
 }

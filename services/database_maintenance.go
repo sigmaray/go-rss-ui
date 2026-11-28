@@ -1,4 +1,4 @@
-// This file provides database maintenance operations such as migrations, table cleanup, and schema dumps.
+// Этот файл выполняет обслуживание БД: миграции, очистку таблиц и выгрузку схемы.
 package services
 
 import (
@@ -10,29 +10,29 @@ import (
 	"go-rss-ui/database"
 )
 
-// DropAllTablesResult summarizes which tables were cleared and any operation error.
+// DropAllTablesResult содержит список очищенных таблиц и сведения об ошибке операции.
 type DropAllTablesResult struct {
 	DroppedCount int
 	Errors       []string
 	TableNames   []string
 }
 
-// MigrateDatabase applies pending migrations to the application database.
+// MigrateDatabase применяет ожидающие миграции к базе данных приложения.
 func MigrateDatabase() error {
 	return database.RunMigrations(GetAppDSN())
 }
 
-// RollbackMigration reverts the latest application database migration.
+// RollbackMigration отменяет последнюю миграцию базы данных приложения.
 func RollbackMigration() error {
 	return database.RollbackMigration(GetAppDSN())
 }
 
-// MigrationStatus prints the current application migration state.
+// MigrationStatus выводит текущее состояние миграций приложения.
 func MigrationStatus() error {
 	return database.MigrationStatus(GetAppDSN())
 }
 
-// DropAllTables removes application tables and returns a summary of the result.
+// DropAllTables удаляет таблицы приложения и возвращает сводку результата.
 func DropAllTables() (DropAllTablesResult, error) {
 	ensurePrimaryDatabase()
 
@@ -73,7 +73,7 @@ func DropAllTables() (DropAllTablesResult, error) {
 	return result, nil
 }
 
-// DropDatabase removes the configured application database.
+// DropDatabase удаляет настроенную базу данных приложения.
 func DropDatabase() error {
 	dbname := GetDBName()
 	sqlDB, err := openAdminSQLDB()
@@ -93,7 +93,7 @@ func DropDatabase() error {
 	return err
 }
 
-// CreateDatabase creates the configured database and reports whether it was created.
+// CreateDatabase создаёт настроенную базу данных и сообщает, была ли она создана.
 func CreateDatabase() (bool, error) {
 	dbname := GetDBName()
 	sqlDB, err := openAdminSQLDB()
@@ -123,7 +123,7 @@ func CreateDatabase() (bool, error) {
 	return true, nil
 }
 
-// DumpDBStructure writes the database schema to structure.sql.
+// DumpDBStructure записывает схему базы данных в structure.sql.
 func DumpDBStructure() error {
 	host, user, password, dbname, port := config.GetDBConfig()
 	sslmode := config.GetEnvOrDefault("GO_RSS_UI_DB_SSLMODE", "disable")

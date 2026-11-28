@@ -1,4 +1,4 @@
-// This file implements the Cypress-only endpoint for executing SQL statements.
+// Этот файл реализует конечную точку выполнения SQL-выражений, доступную только в Cypress.
 package handlers
 
 import (
@@ -8,7 +8,7 @@ import (
 	"go-rss-ui/services"
 )
 
-// ExecuteSQL runs a SQL statement in Cypress test mode.
+// ExecuteSQL выполняет SQL-выражение в режиме Cypress.
 func ExecuteSQL(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return

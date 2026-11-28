@@ -1,4 +1,4 @@
-// This file renders and updates the global feed-fetch settings page.
+// Этот файл отображает страницу глобальных настроек загрузки лент и обновляет параметры.
 package handlers
 
 import (
@@ -11,13 +11,13 @@ import (
 	"go-rss-ui/services"
 )
 
-// ShowSettings renders the configurable feed-fetch interval.
+// ShowSettings отображает настраиваемый интервал загрузки лент.
 func ShowSettings(c *gin.Context) {
 	interval := strconv.Itoa(services.GetFeedFetchIntervalSeconds())
 	renderSettings(c, http.StatusOK, "", interval)
 }
 
-// UpdateSettings validates and saves application settings submitted by an administrator.
+// UpdateSettings проверяет и сохраняет настройки приложения, отправленные администратором.
 func UpdateSettings(c *gin.Context) {
 	intervalValue := strings.TrimSpace(c.PostForm("feed_fetch_interval_seconds"))
 	interval, err := strconv.Atoi(intervalValue)
@@ -37,10 +37,10 @@ func UpdateSettings(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/settings")
 }
 
-// renderSettings displays the settings form with its current values and result message.
-// status is the HTTP status code to return when rendering the settings form.
-// errorMessage is the validation or operation error shown beside the settings form.
-// interval is the current global fetch interval shown in the settings form.
+// renderSettings отображает форму настроек с текущими значениями и сообщением о результате.
+// status — HTTP-код ответа при отображении формы настроек.
+// errorMessage — ошибка проверки или операции, отображаемая рядом с формой настроек.
+// interval — текущий глобальный интервал загрузки, отображаемый в форме настроек.
 func renderSettings(c *gin.Context, status int, errorMessage, interval string) {
 	data := getTemplateData(c, gin.H{
 		"title":                    "Settings",

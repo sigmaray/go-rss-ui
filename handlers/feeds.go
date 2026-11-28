@@ -1,4 +1,4 @@
-// This file handles the admin pages and actions for creating, editing, fetching, and deleting feeds.
+// Этот файл обрабатывает страницы администратора и операции создания, изменения, загрузки и удаления лент.
 package handlers
 
 import (
@@ -17,7 +17,7 @@ import (
 	"go-rss-ui/validation"
 )
 
-// Feed handlers
+// Обработчики лент.
 func FeedsIndex(c *gin.Context) {
 	var feeds []models.Feed
 	model := database.DB.Model(&models.Feed{}).Order("created_at DESC")
@@ -28,14 +28,14 @@ func FeedsIndex(c *gin.Context) {
 		"feeds": page.Items,
 	}
 
-	// Add pagination data
+	// Добавить данные пагинации.
 	data = addPaginationData(data, page, "/admin/feeds", "feeds")
 
 	data = getTemplateData(c, data)
 	c.HTML(http.StatusOK, "feeds/index.html", data)
 }
 
-// ShowCreateFeedForm renders the form for adding an RSS feed.
+// ShowCreateFeedForm отображает форму добавления RSS-ленты.
 func ShowCreateFeedForm(c *gin.Context) {
 	data := getTemplateData(c, gin.H{
 		"title":                "Create New Feed",
@@ -45,9 +45,9 @@ func ShowCreateFeedForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "feeds/create.html", data)
 }
 
-// CreateFeed validates and stores a new RSS feed.
+// CreateFeed проверяет данные и сохраняет новую RSS-ленту.
 func CreateFeed(c *gin.Context) {
-	// Create input struct from form data
+	// Создать структуру входных данных из формы.
 	input := validation.FeedInput{
 		URL: c.PostForm("url"),
 	}
@@ -66,7 +66,7 @@ func CreateFeed(c *gin.Context) {
 		return
 	}
 
-	// Validate input using validator/v10
+	// Проверить входные данные с помощью validator/v10.
 	if err := validation.ValidateStruct(input); err != nil {
 		data := getTemplateData(c, gin.H{
 			"title":                "Create New Feed",
@@ -79,7 +79,7 @@ func CreateFeed(c *gin.Context) {
 		return
 	}
 
-	// Check if feed URL already exists
+	// Проверить, существует ли URL ленты.
 	var existingFeed models.Feed
 	if err := database.DB.Where("url = ?", input.URL).First(&existingFeed).Error; err == nil {
 		data := getTemplateData(c, gin.H{
@@ -133,7 +133,7 @@ func CreateFeed(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
-// ShowEditFeedForm renders the edit form for an existing RSS feed.
+// ShowEditFeedForm отображает форму изменения существующей RSS-ленты.
 func ShowEditFeedForm(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)
@@ -154,7 +154,7 @@ func ShowEditFeedForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "feeds/edit.html", data)
 }
 
-// EditFeed validates and saves changes to an existing RSS feed.
+// EditFeed проверяет и сохраняет изменения существующей RSS-ленты.
 func EditFeed(c *gin.Context) {
 	id := c.Param("id")
 	url := c.PostForm("url")
@@ -239,9 +239,9 @@ func EditFeed(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
-// parseOptionalFeedCheckInterval parses an optional per-feed interval in seconds.
-// Arguments:
-// value is the submitted interval text to parse and validate before saving.
+// parseOptionalFeedCheckInterval разбирает необязательный интервал загрузки ленты в секундах.
+// Параметры:
+// value — переданный текст интервала для разбора и проверки перед сохранением.
 func parseOptionalFeedCheckInterval(value string) (*int, error) {
 	if value == "" {
 		return nil, nil
@@ -253,9 +253,9 @@ func parseOptionalFeedCheckInterval(value string) (*int, error) {
 	return &interval, nil
 }
 
-// formatOptionalFeedCheckInterval formats an optional interval for a form field.
-// Arguments:
-// interval is the optional per-feed fetch interval in seconds.
+// formatOptionalFeedCheckInterval форматирует необязательный интервал для поля формы.
+// Параметры:
+// interval — необязательный интервал загрузки конкретной ленты в секундах.
 func formatOptionalFeedCheckInterval(interval *int) string {
 	if interval == nil {
 		return ""
@@ -263,7 +263,7 @@ func formatOptionalFeedCheckInterval(interval *int) string {
 	return strconv.Itoa(*interval)
 }
 
-// FetchSingleFeed requests an immediate fetch for one feed.
+// FetchSingleFeed запрашивает немедленную загрузку ленты.
 func FetchSingleFeed(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)
@@ -290,7 +290,7 @@ func FetchSingleFeed(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
-// DeleteFeed removes one feed and its associated items.
+// DeleteFeed удаляет ленту и связанные с ней записи.
 func DeleteFeed(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)
@@ -303,7 +303,7 @@ func DeleteFeed(c *gin.Context) {
 		return
 	}
 
-	// Items will be deleted automatically due to CASCADE constraint
+	// Записи будут удалены автоматически из-за ограничения CASCADE.
 	if err := database.DB.Unscoped().Delete(&feed).Error; err != nil {
 		addFlashError(session, "Failed to delete feed: "+err.Error())
 		saveSession(session)
@@ -317,11 +317,11 @@ func DeleteFeed(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
-// DeleteAllFeeds removes all feeds and their associated items.
+// DeleteAllFeeds удаляет все ленты и связанные с ними записи.
 func DeleteAllFeeds(c *gin.Context) {
 	session := sessions.Default(c)
 
-	// Delete all feeds (items will be deleted automatically due to CASCADE constraint)
+	// Удалить все ленты (записи будут удалены автоматически из-за ограничения CASCADE).
 	result := database.DB.Unscoped().Delete(&models.Feed{}, "1 = 1")
 	if result.Error != nil {
 		addFlashError(session, "Failed to delete all feeds")
@@ -336,9 +336,9 @@ func DeleteAllFeeds(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
-// SeedFeeds adds the application's default feeds to the database.
+// SeedFeeds добавляет ленты приложения по умолчанию в базу данных.
 func SeedFeeds(c *gin.Context) {
-	// Check if this is called from /tools (CYPRESS mode required)
+	// Проверить, вызван ли обработчик из /tools (требуется режим CYPRESS).
 	if c.Request.URL.Path == "/tools/seed-feeds" {
 		if !config.IsCypressMode() {
 			c.JSON(http.StatusForbidden, gin.H{"error": "Tools are only available when CYPRESS=true"})
@@ -361,7 +361,7 @@ func SeedFeeds(c *gin.Context) {
 	addFlashSuccess(session, successMsg)
 	saveSession(session)
 
-	// Redirect based on where the request came from
+	// Перенаправить в зависимости от источника запроса.
 	if c.Request.URL.Path == "/tools/seed-feeds" {
 		c.Redirect(http.StatusFound, "/tools")
 	} else {
@@ -369,7 +369,7 @@ func SeedFeeds(c *gin.Context) {
 	}
 }
 
-// ShowFeed renders the details page for a single RSS feed.
+// ShowFeed отображает страницу сведений об одной RSS-ленте.
 func ShowFeed(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)
@@ -382,7 +382,7 @@ func ShowFeed(c *gin.Context) {
 		return
 	}
 
-	// Get items for this feed with pagination
+	// Получить записи этой ленты с пагинацией.
 	var items []models.Item
 	model := database.DB.Model(&models.Item{}).Where("feed_id = ?", feed.ID).Order("created_at DESC")
 	page := database.Paginator.With(model).Request(c.Request).Response(&items)
@@ -393,7 +393,7 @@ func ShowFeed(c *gin.Context) {
 		"items": page.Items,
 	}
 
-	// Add pagination data
+	// Добавить данные пагинации.
 	data = addPaginationData(data, page, fmt.Sprintf("/admin/feeds/%s", id), "items")
 
 	data = getTemplateData(c, data)

@@ -1,4 +1,4 @@
-// This file builds the main web router and registers middleware and application routes.
+// Этот файл настраивает основной веб-маршрутизатор, middleware и маршруты приложения.
 package main
 
 import (
@@ -13,14 +13,14 @@ import (
 	"go-rss-ui/handlers"
 )
 
-// setupRouter creates the Gin engine and registers application routes and middleware.
+// setupRouter создаёт движок Gin и регистрирует маршруты приложения и middleware.
 func setupRouter() *gin.Engine {
 	router := gin.Default()
 
 	router.HTMLRender = loadTemplates("./templates")
 	router.Static("/static", "./static")
 
-	// Uptime probes and Docker HEALTHCHECK use HEAD; Gin 1.11+ no longer maps HEAD from GET.
+	// Проверки доступности и Docker HEALTHCHECK используют HEAD; начиная с Gin 1.11 HEAD больше не сопоставляется с GET.
 	router.HEAD("/", handlers.Health)
 	router.GET("/health", handlers.Health)
 	router.HEAD("/health", handlers.Health)

@@ -100,41 +100,41 @@
                 
                 if (!showMoreLink) return;
                 
-                // Check if content exceeds 300px
+                // Проверить, превышает ли содержимое 300 пикселей.
                 const originalHeight = container.scrollHeight;
                 
                 if (originalHeight > 300) {
-                    // Show the "show more" link
+                    // Показать ссылку «показать ещё».
                     showMoreLink.classList.remove('d-none');
                     
-                    // Store original height
+                    // Сохранить исходную высоту.
                     container.dataset.originalHeight = originalHeight;
                     container.dataset.isExpanded = 'false';
                     
-                    // Add click handler
+                    // Добавить обработчик щелчка.
                     showMoreLink.addEventListener('click', function(e) {
                         e.preventDefault();
                         
                         const isExpanded = container.dataset.isExpanded === 'true';
                         
                         if (isExpanded) {
-                            // Collapse - first set to current height, then to 300px for smooth transition
+                            // Свернуть: сначала установить текущую высоту, затем 300 пикселей для плавного перехода.
                             const currentHeight = container.scrollHeight;
                             container.style.maxHeight = currentHeight + 'px';
-                            // Force reflow
+                            // Принудительно пересчитать раскладку.
                             container.offsetHeight;
-                            // Now collapse
+                            // Теперь свернуть.
                             container.style.maxHeight = '300px';
                             container.style.overflow = 'hidden';
                             showMoreLink.textContent = 'show more';
                             container.dataset.isExpanded = 'false';
                         } else {
-                            // Expand - first set to current height, then to original height
+                            // Развернуть: сначала установить текущую высоту, затем исходную.
                             container.style.maxHeight = container.dataset.originalHeight + 'px';
                             container.style.overflow = 'visible';
                             showMoreLink.textContent = 'show less';
                             container.dataset.isExpanded = 'true';
-                            // After transition, remove max-height restriction for full expansion
+                            // После перехода убрать ограничение max-height, чтобы раскрыть содержимое полностью.
                             setTimeout(function() {
                                 if (container.dataset.isExpanded === 'true') {
                                     container.style.maxHeight = 'none';

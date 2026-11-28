@@ -104,23 +104,23 @@ describe('Feed Management', () => {
       cy.visit('/admin/feeds/new')
       cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
       
-      // HTML5 validation should prevent submission
+      // Проверка HTML5 должна предотвратить отправку формы.
       cy.get('input[name="url"]:invalid').should('exist')
     })
 
     it('should show error when creating feed with duplicate URL', () => {
       const feedUrl = `https://example.com/duplicate_${Date.now()}.xml`
       
-      // Create first feed
+      // Создать первую ленту.
       cy.visit('/admin/feeds/new')
       cy.get('input[name="url"]').type(feedUrl)
       cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
       cy.url().should('include', '/admin/feeds')
       
-      // Verify feed was created
+      // Проверить, что лента создана.
       cy.get('tbody tr').filter(`:contains("${feedUrl}")`).should('have.length', 1)
       
-      // Try to create duplicate
+      // Попытаться создать дубликат.
       cy.visit('/admin/feeds/new')
       cy.get('input[name="url"]').type(feedUrl)
       cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
@@ -236,14 +236,14 @@ describe('Feed Management', () => {
       cy.get('tbody tr').contains(testFeedUrl).parent('tr').find('form[action*="/delete"] button').click()
       
       cy.url().should('include', '/admin/feeds')
-      // Check that the feed is no longer in the table
-      // If table is empty, tbody might not have any tr elements
+      // Проверить, что ленты больше нет в таблице.
+      // Если таблица пуста, в tbody может не быть элементов tr.
       cy.get('tbody').then(($tbody) => {
         if ($tbody.find('tr').length > 0) {
-          // Table has rows, verify testFeedUrl is not in any of them
+          // Если строки есть, проверить, что testFeedUrl отсутствует во всех них.
           cy.get('tbody tr').should('not.contain', testFeedUrl)
         } else {
-          // Table is empty, which is fine - feed was deleted
+          // Пустая таблица допустима: лента удалена.
           cy.get('tbody').should('exist')
         }
       })
@@ -256,14 +256,14 @@ describe('Feed Management', () => {
       cy.stubConfirm(false)
       cy.get('tbody tr').contains(testFeedUrl).parent('tr').find('form[action*="/delete"] button').click()
       
-      // Feed should still exist
+      // Лента должна сохраниться.
       cy.get('tbody tr').should('contain', testFeedUrl)
     })
   })
 
   describe('Delete All Feeds', () => {
     beforeEach(() => {
-      // Create some test feeds
+      // Создать несколько тестовых лент.
       const feedUrls = [
         `https://example123.com/deleteall1_${Date.now()}.xml`,
         `https://example123.com/deleteall2_${Date.now()}.xml`,
@@ -287,7 +287,7 @@ describe('Feed Management', () => {
     it('should delete all feeds when confirmed', () => {
       cy.visit('/admin/feeds')
       
-      // Get initial count of feeds
+      // Получить исходное число лент.
       cy.get('tbody tr').then(($rows) => {
         const initialCount = $rows.length
         expect(initialCount).to.be.at.least(3)
@@ -296,7 +296,7 @@ describe('Feed Management', () => {
         cy.get('form[action="/admin/feeds/delete-all"] button').click()
         
         cy.url().should('include', '/admin/feeds')
-        // All feeds should be deleted
+        // Все ленты должны быть удалены.
         cy.get('tbody tr').should('have.length', 0)
       })
     })
@@ -304,7 +304,7 @@ describe('Feed Management', () => {
     it('should not delete feeds when confirmation is rejected', () => {
       cy.visit('/admin/feeds')
       
-      // Count feeds before
+      // Посчитать ленты до операции.
       cy.get('tbody tr').then(($rows) => {
         const initialCount = $rows.length
         expect(initialCount).to.be.at.least(3)
@@ -312,7 +312,7 @@ describe('Feed Management', () => {
         cy.stubConfirm(false)
         cy.get('form[action="/admin/feeds/delete-all"] button').click()
         
-        // Feeds should still exist
+        // Ленты должны сохраниться.
         cy.get('tbody tr').should('have.length', initialCount)
       })
     })

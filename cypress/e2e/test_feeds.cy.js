@@ -9,10 +9,10 @@ describe('Test Feeds Fetch', () => {
   })
 
   it('should fetch items from test feeds', () => {
-    // Visit feeds page
+    // Открыть страницу лент.
     cy.visit('/admin/feeds')
     
-    // Create first test feed using direct form submission
+    // Создать первую тестовую ленту прямой отправкой формы.
     cy.visit('/admin/feeds/new')
     cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/test1.xml')
     cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
@@ -20,7 +20,7 @@ describe('Test Feeds Fetch', () => {
     
     cy.get('.alert-success').should('contain', 'Feed created successfully')    
     
-    // Create second test feed
+    // Создать вторую тестовую ленту.
     cy.visit('/admin/feeds/new')
     cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/test2.xml')
     cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
@@ -28,27 +28,27 @@ describe('Test Feeds Fetch', () => {
     
     cy.get('.alert-success').should('contain', 'Feed created successfully')
     
-    // Verify feeds are created - check for the full URL
+    // Проверить создание лент по полному URL.
     cy.visit('/admin/feeds')
 
     cy.get('table tbody tr').should('contain', '/test_feeds/')
     
-    // Navigate to items page
+    // Перейти на страницу записей.
     cy.visit('/admin/items')
     
-    // Click "Fetch Feed Items" button
+    // Нажать кнопку «Загрузить записи ленты».
     cy.get('form[action="/admin/items/fetch"]').first().submit()
     
-    // Wait for redirect
+    // Дождаться перенаправления.
     cy.url({ timeout: 10000 }).should('include', '/admin/items')
     
-    // Wait for success message - it should indicate items were created
+    // Дождаться сообщения об успехе с указанием числа созданных записей.
     cy.get('.alert-success', { timeout: 10000 }).should('be.visible').should('contain', 'Fetched items')
     
-    // The success message format is: "Fetched items: X created, Y updated"
-    // Just verify it contains "Fetched items" which we already checked above
+    // Формат сообщения об успехе: «Fetched items: X created, Y updated».
+    // Достаточно проверить наличие "Fetched items", что уже проверялось выше.
     
-    // Verify that items exist in the table
+    // Проверить наличие записей в таблице.
     cy.get('tbody tr').should('have.length.at.least', 1)
     
     cy.get('table tr').should('contain','Test Item 1')
@@ -57,20 +57,20 @@ describe('Test Feeds Fetch', () => {
     cy.get('table tr').should('contain','Test Item B')
     cy.get('table tr').should('contain','Test Item C')
     
-    // Navigate to info page and verify statistics
+    // Перейти на страницу сведений и проверить статистику.
     cy.visit('/admin/info')
     cy.url().should('include', '/info')
     cy.get('h1').should('contain', 'System Information')
     
-    // Check Database Statistics section
+    // Проверить раздел статистики базы данных.
     cy.get('h3').contains('Database Statistics').should('be.visible')
         
-    // Verify Total Feeds count (should be 2)
+    // Проверить общее число лент (должно быть 2).
     cy.contains('td', 'Total Feeds:').parent('tr').within(() => {
       cy.get('td').eq(1).should('contain', '2')
     })
     
-    // Verify Total Items count (should be at least 5)
+    // Проверить общее число записей (должно быть не меньше 5).
     cy.contains('td', 'Total Items:').parent('tr').within(() => {
       cy.get('td').eq(1).invoke('text').then((text) => {
         const itemsCount = parseInt(text.trim())
@@ -78,41 +78,41 @@ describe('Test Feeds Fetch', () => {
       })
     })
     
-    // Check Feed Fetch Status section
+    // Проверить раздел состояния загрузки лент.
     cy.get('h3').contains('Feed Fetch Status').should('be.visible')
     
-    // Verify Last Successful Fetch exists and contains timestamp
+    // Проверить наличие времени последней успешной загрузки.
     cy.contains('td', 'Last Successful Fetch:').parent('tr').within(() => {
       cy.get('td').eq(1).should('not.contain', 'Never')
-      // Check that it contains a timestamp format (YYYY-MM-DD HH:MM:SS)
+      // Проверить наличие временной метки в формате YYYY-MM-DD HH:MM:SS.
       cy.get('td').eq(1).invoke('text').then((text) => {
         expect(text).to.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)
       })
-      // Verify it contains one of the test feed URLs
+      // Проверить наличие URL одной из тестовых лент.
       cy.get('td').eq(1).should('contain', '/test_feeds/')
     })
     
-    // Verify Last Failed Fetch (should be "Never" if no errors, or contain timestamp if there were errors)
+    // Проверить последнюю неудачную загрузку: "Never" при отсутствии ошибок или временную метку при наличии ошибок.
     cy.contains('td', 'Last Failed Fetch:').parent('tr').within(() => {
       cy.get('td').eq(1).then(($td) => {
         const text = $td.text()
         if (text.includes('Never')) {
-          // No errors, which is fine
+          // Ошибок нет, это допустимо.
           cy.get('td').eq(1).should('contain', 'Never')
         } else {
-          // There were errors, verify format
+          // Ошибки были, проверить их формат.
           expect(text).to.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)
         }
       })
     })
     
-    // Verify Environment Variables section exists
+    // Проверить наличие раздела переменных окружения.
     cy.get('h3').contains('Environment Variables').should('be.visible')
     cy.get('table').contains('th', 'Variable Name').should('be.visible')
     cy.get('table').contains('th', 'Value').should('be.visible')
     cy.get('table').contains('th', 'Description').should('be.visible')
 
-    // Verify item links are shown on the home page
+    // Проверить, что на главной странице отображаются ссылки на записи.
     cy.visit('/')
     cy.contains('h1', 'RSS Feeds').should('be.visible')
     cy.get('a[href="http://example.com/test1/item1"]').should('be.visible').should('contain', 'http://example.com/test1/item1')
@@ -120,69 +120,69 @@ describe('Test Feeds Fetch', () => {
   })
   
   it('should handle feed fetch errors (404 and 500) and display them in UI', () => {
-    // Visit feeds page
+    // Открыть страницу лент.
     cy.visit('/admin/feeds')
     
-    // Create feed with 404 error
+    // Создать ленту, возвращающую ошибку 404.
     cy.visit('/admin/feeds/new')
     cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/error404.xml')
     cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
     cy.location('pathname', { timeout: 10000 }).should('eq', '/admin/feeds')
     cy.get('.alert-success').should('contain', 'Feed created successfully')
     
-    // Create feed with 500 error
+    // Создать ленту, возвращающую ошибку 500.
     cy.visit('/admin/feeds/new')
     cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/error500.xml')
     cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
     cy.location('pathname', { timeout: 10000 }).should('eq', '/admin/feeds')
     cy.get('.alert-success').should('contain', 'Feed created successfully')
     
-    // Verify feeds are created
+    // Проверить, что ленты созданы.
     cy.visit('/admin/feeds')
     cy.get('table tbody tr').should('have.length.at.least', 2)
     
-    // Find the row with error404.xml feed and click Fetch button
+    // Найти строку ленты error404.xml и нажать кнопку загрузки.
     cy.contains('table tbody tr', 'error404.xml').within(() => {
       cy.get('form[action*="/fetch"] button[type="submit"]').click()
     })
     
-    // Wait for redirect back to feeds page
+    // Дождаться возврата на страницу лент.
     cy.url({ timeout: 10000 }).should('include', '/admin/feeds')
     
-    // Verify error is displayed for 404 feed
+    // Проверить отображение ошибки для ленты с кодом 404.
     cy.contains('table tbody tr', 'error404.xml').within(() => {
-      // Check that Last Error column (6th td, index 5) contains error text
+      // Проверить текст ошибки в столбце Last Error (шестой td, индекс 5).
       cy.get('td').eq(5).should('not.contain', '—').should('not.be.empty')
-      // Check that Last Error At column (7th td, index 6) contains timestamp
+      // Проверить временную метку в столбце Last Error At (седьмой td, индекс 6).
       cy.get('td').eq(6).should('not.contain', '—')
       cy.get('td').eq(6).invoke('text').then((text) => {
         expect(text.trim()).to.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)
       })
     })
     
-    // Find the row with error500.xml feed and click Fetch button
+    // Найти строку ленты error500.xml и нажать кнопку загрузки.
     cy.contains('table tbody tr', 'error500.xml').within(() => {
       cy.get('form[action*="/fetch"] button[type="submit"]').click()
     })
     
-    // Wait for redirect back to feeds page
+    // Дождаться возврата на страницу лент.
     cy.url({ timeout: 10000 }).should('include', '/admin/feeds')
     
-    // Verify error is displayed for 500 feed
+    // Проверить отображение ошибки для ленты с кодом 500.
     cy.contains('table tbody tr', 'error500.xml').within(() => {
-      // Check that Last Error column (6th td, index 5) contains error text
+      // Проверить текст ошибки в столбце Last Error (шестой td, индекс 5).
       cy.get('td').eq(5).should('not.contain', '—').should('not.be.empty')
-      // Check that Last Error At column (7th td, index 6) contains timestamp
+      // Проверить временную метку в столбце Last Error At (седьмой td, индекс 6).
       cy.get('td').eq(6).should('not.contain', '—')
       cy.get('td').eq(6).invoke('text').then((text) => {
         expect(text.trim()).to.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)
       })
     })
     
-    // Verify that error messages contain relevant information
+    // Проверить, что сообщения об ошибках содержат нужные сведения.
     cy.contains('table tbody tr', 'error404.xml').within(() => {
       cy.get('td').eq(5).invoke('text').then((errorText) => {
-        // Error should mention 404 or Not Found
+        // Ошибка должна содержать 404 или Not Found.
         expect(errorText.toLowerCase()).to.satisfy((text) => {
           return text.includes('404') || text.includes('not found') || text.includes('error')
         })
@@ -191,7 +191,7 @@ describe('Test Feeds Fetch', () => {
     
     cy.contains('table tbody tr', 'error500.xml').within(() => {
       cy.get('td').eq(5).invoke('text').then((errorText) => {
-        // Error should mention 500 or Internal Server Error
+        // Ошибка должна содержать 500 или Internal Server Error.
         expect(errorText.toLowerCase()).to.satisfy((text) => {
           return text.includes('500') || text.includes('internal server error') || text.includes('error')
         })
@@ -199,28 +199,28 @@ describe('Test Feeds Fetch', () => {
     })
   })
   
-  // it('should not fetch test feeds in background', () => {
-  //   // This test verifies that test feeds are excluded from background fetching
-  //   // We'll create a test feed and verify it's not fetched automatically
+  // it('не должен загружать тестовые ленты в фоне', () => {
+  //   // Этот тест проверяет, что тестовые ленты исключены из фоновой загрузки.
+  //   // Создать тестовую ленту и проверить, что она не загружается автоматически.
     
-  //   // Create a test feed
+  //   // Создать тестовую ленту.
   //   cy.visit('/admin/feeds/new')
   //   cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/test1.xml')
   //   cy.get('form[action="/admin/feeds"]').submit()
   //   cy.url({ timeout: 10000 }).should('include', '/admin/feeds')
     
-  //   // Get initial item count
+  //   // Получить исходное число записей.
   //   cy.visit('/admin/items')
   //   cy.get('tbody tr').then(($rows) => {
   //     const initialCount = $rows.length
       
-  //     // Wait a bit to ensure background fetcher would have run if it was going to
+  //     // Подождать, чтобы фоновый загрузчик успел бы сработать, если бы это было предусмотрено.
   //     cy.wait(5000)
       
-  //     // Refresh items page
+  //     // Обновить страницу записей.
   //     cy.visit('/admin/items')
       
-  //     // Item count should not have changed (test feeds are excluded from background fetch)
+  //     // Число записей не должно измениться (тестовые ленты исключены из фоновой загрузки).
   //     cy.get('tbody tr').should('have.length', initialCount)
   //   })
   // })

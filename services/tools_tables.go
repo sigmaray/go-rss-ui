@@ -1,4 +1,4 @@
-// This file clears application data tables for test and maintenance operations.
+// Этот файл очищает таблицы приложения для тестирования и обслуживания.
 package services
 
 import (
@@ -14,7 +14,7 @@ var coreTableTruncateQueries = map[string]string{
 	"items": "TRUNCATE TABLE items CASCADE",
 }
 
-// ClearAllCoreTables removes records from the application data tables.
+// ClearAllCoreTables удаляет записи из таблиц данных приложения.
 func ClearAllCoreTables() error {
 	ensurePrimaryDatabase()
 
@@ -28,9 +28,9 @@ func ClearAllCoreTables() error {
 	return nil
 }
 
-// ClearCoreTable clears one supported application table by name.
-// Arguments:
-// tableName names the supported database table to clear.
+// ClearCoreTable очищает указанную поддерживаемую таблицу приложения.
+// Параметры:
+// tableName — имя поддерживаемой таблицы базы данных для очистки.
 func ClearCoreTable(tableName string) error {
 	ensurePrimaryDatabase()
 

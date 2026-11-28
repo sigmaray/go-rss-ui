@@ -36,7 +36,7 @@ describe('User Management', () => {
       cy.get('input[name="password"]').type('testpassword123')
       cy.get('form[action="/admin/users"] button[type="submit"]').click()
       
-      // HTML5 validation should prevent submission, but if it goes through, check for error
+      // Проверка HTML5 должна остановить отправку; если этого не произошло, проверить ошибку.
       cy.get('input[name="username"]:invalid').should('exist')
     })
 
@@ -45,24 +45,24 @@ describe('User Management', () => {
       cy.get('input[name="username"]').type('testuser')
       cy.get('form[action="/admin/users"] button[type="submit"]').click()
       
-      // HTML5 validation should prevent submission
+      // Проверка HTML5 должна предотвратить отправку формы.
       cy.get('input[name="password"]:invalid').should('exist')
     })
 
     it('should show error when creating user with duplicate username', () => {
       const username = `duplicate_${Date.now()}`
       
-      // Create first user
+      // Создать первого пользователя.
       cy.visit('/admin/users/new')
       cy.get('input[name="username"]').type(username)
       cy.get('input[name="password"]').type('password1')
       cy.get('form[action="/admin/users"] button[type="submit"]').click()
       cy.url().should('include', '/admin/users')
       
-      // Verify user was created
+      // Проверить, что пользователь создан.
       cy.get('tbody tr').filter(`:contains("${username}")`).should('have.length', 1)
       
-      // Try to create duplicate
+      // Попытаться создать дубликат.
       cy.visit('/admin/users/new')
       cy.get('input[name="username"]').type(username)
       cy.get('input[name="password"]').type('password2')
@@ -87,14 +87,14 @@ describe('User Management', () => {
     let testUsername
 
     beforeEach(() => {
-      // Create a test user for editing
+      // Создать тестового пользователя для изменения.
       testUsername = `edittest_${Date.now()}`
       cy.visit('/admin/users/new')
       cy.get('input[name="username"]').type(testUsername)
       cy.get('input[name="password"]').type('originalpassword')
       cy.get('form[action="/admin/users"] button[type="submit"]').click()
       
-      // Get the user ID from the table
+      // Получить идентификатор пользователя из таблицы.
       cy.visit('/admin/users')
       cy.get('tbody tr').contains(testUsername).parent('tr').find('td').first().then(($td) => {
         testUserId = $td.text().trim()
@@ -132,7 +132,7 @@ describe('User Management', () => {
       cy.url().should('include', '/admin/users')
       cy.get('tbody tr').should('contain', testUsername)
       
-      // Verify password was changed by logging in with new password
+      // Проверить смену пароля, войдя с новым паролем.
       cy.logout()
       cy.login(testUsername, newPassword)
       cy.shouldBeLoggedIn()
@@ -149,7 +149,7 @@ describe('User Management', () => {
       cy.url().should('include', '/admin/users')
       cy.get('tbody tr').should('contain', newUsername)
       
-      // Verify password was changed
+      // Проверить, что пароль изменён.
       cy.logout()
       cy.login(newUsername, newPassword)
       cy.shouldBeLoggedIn()
@@ -160,12 +160,12 @@ describe('User Management', () => {
       const newUsername = `keptpass_${Date.now()}`
       cy.visit(`/admin/users/${testUserId}/edit`)
       cy.get('input[name="username"]').clear().type(newUsername)
-      // Don't fill password field - leave it empty
+      // Не заполнять поле пароля, оставить его пустым.
       cy.get('form[action*="/edit"] button[type="submit"]').click()
       
       cy.url().should('include', '/admin/users')
       
-      // Verify original password still works with new username
+      // Проверить, что исходный пароль подходит к новому имени.
       cy.logout()
       cy.login(newUsername, originalPassword)
       cy.shouldBeLoggedIn()
@@ -190,14 +190,14 @@ describe('User Management', () => {
     let testUsername
 
     beforeEach(() => {
-      // Create a test user for deletion
+      // Создать тестового пользователя для удаления.
       testUsername = `deletetest_${Date.now()}`
       cy.visit('/admin/users/new')
       cy.get('input[name="username"]').type(testUsername)
       cy.get('input[name="password"]').type('password123')
       cy.get('form[action="/admin/users"] button[type="submit"]').click()
       
-      // Get the user ID from the table
+      // Получить идентификатор пользователя из таблицы.
       cy.visit('/admin/users')
       cy.get('tbody tr').contains(testUsername).parent('tr').find('td').first().then(($td) => {
         testUserId = $td.text().trim()
@@ -222,7 +222,7 @@ describe('User Management', () => {
       cy.stubConfirm(false)
       cy.get('tbody tr').contains(testUsername).parent('tr').find('form[action*="/delete"] button').click()
       
-      // User should still exist
+      // Пользователь должен сохраниться.
       cy.get('tbody tr').should('contain', testUsername)
     })
 

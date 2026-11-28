@@ -1,4 +1,4 @@
-// This file tests feed-fetch logging and Redis-backed activity statistics.
+// Этот файл проверяет журналы загрузки лент и статистику активности в Redis.
 package services
 
 import (
@@ -12,15 +12,15 @@ import (
 	"go-rss-ui/app"
 )
 
-// initTestLogger configures a stderr logger for service tests.
+// initTestLogger настраивает журнал stderr для тестов сервисов.
 func initTestLogger() {
 	logger := zerolog.New(os.Stderr).With().Timestamp().Logger()
 	app.Logger = &logger
 }
 
-// TestGetLogEntries verifies feed-fetch entries can be read from Redis.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestGetLogEntries проверяет чтение записей о загрузке лент из Redis.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestGetLogEntries(t *testing.T) {
 	app.InitLogger()
 	initTestLogger()
@@ -52,9 +52,9 @@ func TestGetLogEntries(t *testing.T) {
 	app.RedisClient.Del(app.RedisCtx, "app:fetch-logs")
 }
 
-// TestAddLogEntry verifies feed-fetch entries are stored with the configured limit.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestAddLogEntry проверяет сохранение записей о загрузке лент с заданным лимитом.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestAddLogEntry(t *testing.T) {
 	app.InitLogger()
 	initTestLogger()
@@ -78,9 +78,9 @@ func TestAddLogEntry(t *testing.T) {
 	app.RedisClient.Del(app.RedisCtx, "app:fetch-logs")
 }
 
-// TestFeedFetchStats verifies success and error counters are tracked by hour.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestFeedFetchStats проверяет учёт счётчиков успешной загрузки и ошибок по часам.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestFeedFetchStats(t *testing.T) {
 	app.InitLogger()
 	initTestLogger()
@@ -108,9 +108,9 @@ func TestFeedFetchStats(t *testing.T) {
 	app.RedisClient.Del(app.RedisCtx, successKey, errorKey)
 }
 
-// TestItemsCreatedDailyStats verifies daily item counts and chart data are returned.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestItemsCreatedDailyStats проверяет возврат дневного числа записей и данных графика.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestItemsCreatedDailyStats(t *testing.T) {
 	app.InitLogger()
 	initTestLogger()

@@ -1,4 +1,4 @@
-// This file provides command-line operations for database creation, migrations, and schema dumps.
+// Этот файл содержит команды CLI для создания базы данных, миграций и выгрузки схемы.
 package commands
 
 import (
@@ -9,25 +9,25 @@ import (
 	"go-rss-ui/services"
 )
 
-// DropAllTablesResult is the result returned after clearing application tables.
+// DropAllTablesResult содержит результат очистки таблиц приложения.
 type DropAllTablesResult = services.DropAllTablesResult
 
-// GetAdminDSN returns the connection string used for database administration.
+// GetAdminDSN возвращает строку подключения для администрирования базы данных.
 func GetAdminDSN() string {
 	return services.GetAdminDSN()
 }
 
-// GetAppDSN returns the connection string used by the application database.
+// GetAppDSN возвращает строку подключения, используемую базой данных приложения.
 func GetAppDSN() string {
 	return services.GetAppDSN()
 }
 
-// GetDBName returns the configured application database name.
+// GetDBName возвращает настроенное имя базы данных приложения.
 func GetDBName() string {
 	return services.GetDBName()
 }
 
-// CommandMigrate applies pending database migrations.
+// CommandMigrate применяет ожидающие миграции базы данных.
 func CommandMigrate() {
 	if err := services.MigrateDatabase(); err != nil {
 		app.Logger.Fatal().Err(err).Msg("Failed to migrate database")
@@ -36,14 +36,14 @@ func CommandMigrate() {
 	app.Logger.Info().Msg("Database migration completed successfully")
 }
 
-// CommandMigrateStatus prints the state of database migrations.
+// CommandMigrateStatus выводит состояние миграций базы данных.
 func CommandMigrateStatus() {
 	if err := services.MigrationStatus(); err != nil {
 		app.Logger.Fatal().Err(err).Msg("Failed to get migration status")
 	}
 }
 
-// CommandMigrateDown rolls back the latest database migration.
+// CommandMigrateDown отменяет последнюю миграцию базы данных.
 func CommandMigrateDown() {
 	if err := services.RollbackMigration(); err != nil {
 		app.Logger.Fatal().Err(err).Msg("Failed to rollback migration")
@@ -52,12 +52,12 @@ func CommandMigrateDown() {
 	app.Logger.Info().Msg("Database migration rolled back successfully")
 }
 
-// DropAllTables removes all application tables and returns the operation summary.
+// DropAllTables удаляет все таблицы приложения и возвращает сводку операции.
 func DropAllTables() (DropAllTablesResult, error) {
 	return services.DropAllTables()
 }
 
-// CommandDropAllTables runs the command-line operation that clears application tables.
+// CommandDropAllTables запускает команду очистки таблиц приложения.
 func CommandDropAllTables() {
 	result, err := DropAllTables()
 	if err != nil {
@@ -95,7 +95,7 @@ func CommandDropAllTables() {
 	app.Logger.Info().Int("count", result.DroppedCount).Msg("All tables dropped successfully")
 }
 
-// CommandDropDB drops the configured application database.
+// CommandDropDB удаляет настроенную базу данных приложения.
 func CommandDropDB() {
 	dbname := GetDBName()
 	if err := services.DropDatabase(); err != nil {
@@ -105,7 +105,7 @@ func CommandDropDB() {
 	app.Logger.Info().Str("database", dbname).Msg("Database dropped successfully")
 }
 
-// CommandCreateDB creates the configured application database if needed.
+// CommandCreateDB при необходимости создаёт настроенную базу данных приложения.
 func CommandCreateDB() {
 	dbname := GetDBName()
 	created, err := services.CreateDatabase()
@@ -121,12 +121,12 @@ func CommandCreateDB() {
 	app.Logger.Info().Str("database", dbname).Msg("Database created successfully")
 }
 
-// DumpDBStructure writes the current database schema to the structure dump file.
+// DumpDBStructure записывает текущую схему базы данных в файл выгрузки.
 func DumpDBStructure() error {
 	return services.DumpDBStructure()
 }
 
-// CommandDumpDBStructure runs the schema dump command and reports its result.
+// CommandDumpDBStructure выполняет выгрузку схемы и сообщает результат.
 func CommandDumpDBStructure() {
 	if err := DumpDBStructure(); err != nil {
 		app.Logger.Fatal().Err(err).Msg("Failed to dump database structure")

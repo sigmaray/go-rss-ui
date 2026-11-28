@@ -1,4 +1,4 @@
-// This file defines the database models for users, feeds, feed items, and application settings.
+// Этот файл определяет модели базы данных для пользователей, лент, записей и настроек приложения.
 package models
 
 import (
@@ -8,25 +8,25 @@ import (
 	"gorm.io/gorm"
 )
 
-// User represents an account that can sign in to the application.
+// User представляет учётную запись для входа в приложение.
 type User struct {
 	gorm.Model
 	Username string `gorm:"uniqueIndex;not null"`
 	Password string
 }
 
-// BeforeSave is a GORM hook to hash password before saving
-// Receiver user is the account being saved and whose password may need hashing.
-// Arguments:
-// tx is the GORM transaction used to persist the model and its password hash.
+// BeforeSave — хук GORM для хеширования пароля перед сохранением.
+// Получатель user — сохраняемая учётная запись, пароль которой может потребоваться захешировать.
+// Параметры:
+// tx — транзакция GORM для сохранения модели и хеша пароля.
 func (user *User) BeforeSave(tx *gorm.DB) error {
-	// Skip hashing if password is empty
+	// Не хешировать пустой пароль.
 	if len(user.Password) == 0 {
 		return nil
 	}
 
-	// Check if password is already a bcrypt hash
-	// Bcrypt hashes start with $2a$, $2b$, or $2y$ and are 60 characters long
+	// Проверить, является ли пароль уже хешем bcrypt.
+	// Хеши bcrypt начинаются с $2a$, $2b$ или $2y$ и содержат 60 символов.
 	isHashed := len(user.Password) == 60 &&
 		len(user.Password) >= 4 &&
 		user.Password[0] == '$' &&
@@ -34,8 +34,8 @@ func (user *User) BeforeSave(tx *gorm.DB) error {
 		(user.Password[2] == 'a' || user.Password[2] == 'b' || user.Password[2] == 'y') &&
 		user.Password[3] == '$'
 
-	// Only hash if password is not already hashed
-	// This prevents double-hashing when updating users without changing password
+	// Хешировать, только если пароль ещё не захеширован.
+	// Это предотвращает повторное хеширование при обновлении пользователя без смены пароля.
 	if !isHashed {
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 		if err != nil {
@@ -46,16 +46,16 @@ func (user *User) BeforeSave(tx *gorm.DB) error {
 	return nil
 }
 
-// CheckPassword compares a plaintext password with the user's hashed password
-// Receiver user is the account whose stored password hash is checked.
-// Arguments:
-// password is the plaintext credential to compare with the stored hash.
+// CheckPassword сравнивает пароль в открытом виде с хешем пароля пользователя.
+// Получатель user — учётная запись, хеш сохранённого пароля которой проверяется.
+// Параметры:
+// password — пароль в открытом виде для сравнения с сохранённым хешем.
 func (user *User) CheckPassword(password string) bool {
 	err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
 	return err == nil
 }
 
-// Feed represents a subscribed RSS or Atom feed and its fetch settings.
+// Feed представляет RSS- или Atom-ленту и её параметры загрузки.
 type Feed struct {
 	gorm.Model
 	URL                       string `gorm:"uniqueIndex;not null"`
@@ -71,7 +71,7 @@ type Feed struct {
 
 const MaxFeedCheckIntervalSeconds = 2_147_483_647
 
-// Item represents an article or entry imported from a feed.
+// Item представляет статью или запись, импортированную из ленты.
 type Item struct {
 	gorm.Model
 	FeedID      uint `gorm:"not null;index"`
@@ -85,7 +85,7 @@ type Item struct {
 	Feed        Feed   `gorm:"foreignKey:FeedID"`
 }
 
-// AppSettings stores a named application setting and its value.
+// AppSettings хранит именованную настройку приложения и её значение.
 type AppSettings struct {
 	ID                       uint `gorm:"primaryKey"`
 	FeedFetchIntervalSeconds int  `gorm:"not null;default:60"`

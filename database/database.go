@@ -1,4 +1,4 @@
-// This file opens the application database and prepares it for use by the application.
+// Этот файл открывает базу данных приложения и подготавливает её к работе.
 package database
 
 import (
@@ -14,7 +14,7 @@ import (
 var DB *gorm.DB
 var Paginator *paginate.Pagination
 
-// Connect opens the application database and runs startup migrations.
+// Connect открывает базу данных приложения и выполняет стартовые миграции.
 func Connect() {
 	dsn := config.GetDSN()
 

@@ -1,4 +1,4 @@
-// This file loads the HTML page templates and registers template helper functions.
+// Этот файл загружает HTML-шаблоны страниц и регистрирует вспомогательные функции шаблонов.
 package main
 
 import (
@@ -9,9 +9,9 @@ import (
 	"github.com/gin-contrib/multitemplate"
 )
 
-// loadTemplates builds a renderer from the layouts and page templates in templatesDir.
-// Arguments:
-// templatesDir is the directory containing page templates, layouts, and partials.
+// loadTemplates создаёт средство отображения из макетов и шаблонов страниц в templatesDir.
+// Параметры:
+// templatesDir — каталог с шаблонами страниц, макетами и частичными шаблонами.
 func loadTemplates(templatesDir string) multitemplate.Renderer {
 	renderer := multitemplate.NewRenderer()
 

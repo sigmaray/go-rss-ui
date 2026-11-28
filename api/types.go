@@ -1,4 +1,4 @@
-// This file defines JSON request and response types and maps database models to API responses.
+// Этот файл определяет типы JSON-запросов и ответов и преобразует модели базы данных в ответы API.
 package api
 
 import (
@@ -7,23 +7,23 @@ import (
 	"go-rss-ui/models"
 )
 
-// ErrorResponse is the JSON shape used for API errors.
+// ErrorResponse задаёт формат JSON для ошибок API.
 type ErrorResponse struct {
 	Error string `json:"error" example:"resource not found"`
 }
 
-// LoginRequest contains the credentials submitted to the login endpoint.
+// LoginRequest содержит учётные данные, передаваемые конечной точке входа.
 type LoginRequest struct {
 	Username string `json:"username" binding:"required" example:"admin"`
 	Password string `json:"password" binding:"required" example:"password"`
 }
 
-// MessageResponse contains a human-readable API status message.
+// MessageResponse содержит понятное пользователю сообщение о состоянии API.
 type MessageResponse struct {
 	Message string `json:"message" example:"logged out"`
 }
 
-// UserResponse exposes a user account without its password hash.
+// UserResponse представляет учётную запись без хеша пароля.
 type UserResponse struct {
 	ID        uint      `json:"id" example:"1"`
 	Username  string    `json:"username" example:"admin"`
@@ -31,7 +31,7 @@ type UserResponse struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// FeedResponse exposes an RSS feed and its fetch status.
+// FeedResponse представляет RSS-ленту и состояние её загрузки.
 type FeedResponse struct {
 	ID                        uint       `json:"id" example:"1"`
 	URL                       string     `json:"url" example:"https://example.com/feed.xml"`
@@ -44,7 +44,7 @@ type FeedResponse struct {
 	UpdatedAt                 time.Time  `json:"updated_at"`
 }
 
-// ItemResponse exposes a feed item and optionally its parent feed.
+// ItemResponse представляет запись ленты и, при необходимости, родительскую ленту.
 type ItemResponse struct {
 	ID          uint         `json:"id" example:"1"`
 	FeedID      uint         `json:"feed_id" example:"1"`
@@ -60,14 +60,14 @@ type ItemResponse struct {
 	Feed        *FeedSummary `json:"feed,omitempty"`
 }
 
-// FeedSummary contains the feed fields embedded in an item response.
+// FeedSummary содержит поля ленты, включённые в ответ с записью.
 type FeedSummary struct {
 	ID    uint   `json:"id" example:"1"`
 	URL   string `json:"url" example:"https://example.com/feed.xml"`
 	Title string `json:"title" example:"Example Feed"`
 }
 
-// PaginatedUsersResponse contains a page of users and pagination metadata.
+// PaginatedUsersResponse содержит страницу пользователей и метаданные пагинации.
 type PaginatedUsersResponse struct {
 	Page       int64          `json:"page" example:"1"`
 	TotalPages int64          `json:"total_pages" example:"1"`
@@ -75,7 +75,7 @@ type PaginatedUsersResponse struct {
 	Items      []UserResponse `json:"items"`
 }
 
-// PaginatedFeedsResponse contains a page of feeds and pagination metadata.
+// PaginatedFeedsResponse содержит страницу лент и метаданные пагинации.
 type PaginatedFeedsResponse struct {
 	Page       int64          `json:"page" example:"1"`
 	TotalPages int64          `json:"total_pages" example:"1"`
@@ -83,7 +83,7 @@ type PaginatedFeedsResponse struct {
 	Items      []FeedResponse `json:"items"`
 }
 
-// PaginatedItemsResponse contains a page of items and pagination metadata.
+// PaginatedItemsResponse содержит страницу записей и метаданные пагинации.
 type PaginatedItemsResponse struct {
 	Page       int64          `json:"page" example:"1"`
 	TotalPages int64          `json:"total_pages" example:"1"`
@@ -91,15 +91,15 @@ type PaginatedItemsResponse struct {
 	Items      []ItemResponse `json:"items"`
 }
 
-// FetchFeedResponse reports the result of manually fetching a feed.
+// FetchFeedResponse содержит результат ручной загрузки ленты.
 type FetchFeedResponse struct {
 	ItemsCreated int `json:"items_created" example:"5"`
 	ItemsUpdated int `json:"items_updated" example:"2"`
 }
 
-// toUserResponse maps a database user to its public API representation.
-// Arguments:
-// user is the database account whose public fields are copied into the API response.
+// toUserResponse преобразует пользователя из базы данных в публичное представление API.
+// Параметры:
+// user — учётная запись из базы данных, открытые поля которой копируются в ответ API.
 func toUserResponse(user models.User) UserResponse {
 	return UserResponse{
 		ID:        user.ID,
@@ -109,9 +109,9 @@ func toUserResponse(user models.User) UserResponse {
 	}
 }
 
-// toFeedResponse maps a database feed to its API representation.
-// Arguments:
-// feed is the database feed whose fields are copied into the API response.
+// toFeedResponse преобразует ленту из базы данных в представление API.
+// Параметры:
+// feed — лента из базы данных, поля которой копируются в ответ API.
 func toFeedResponse(feed models.Feed) FeedResponse {
 	return FeedResponse{
 		ID:                        feed.ID,
@@ -126,10 +126,10 @@ func toFeedResponse(feed models.Feed) FeedResponse {
 	}
 }
 
-// toItemResponse maps a database item to its API representation.
-// Arguments:
-// item is the database entry whose fields are copied into the API response.
-// includeFeed controls whether the parent feed summary is included in the item response.
+// toItemResponse преобразует запись из базы данных в представление API.
+// Параметры:
+// item — запись базы данных, поля которой копируются в ответ API.
+// includeFeed определяет, включать ли сводку родительской ленты в ответ с записью.
 func toItemResponse(item models.Item, includeFeed bool) ItemResponse {
 	resp := ItemResponse{
 		ID:          item.ID,

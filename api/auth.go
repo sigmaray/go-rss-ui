@@ -1,4 +1,4 @@
-// This file implements the REST API login and logout endpoints.
+// Этот файл реализует конечные точки входа и выхода REST API.
 package api
 
 import (
@@ -10,13 +10,13 @@ import (
 	"go-rss-ui/models"
 )
 
-// Login godoc
-// @Summary      Login
-// @Description  Authenticate user and create session cookie
+// Login: документация Godoc.
+// @Summary      Вход
+// @Description  Авторизовать пользователя и создать cookie сессии
 // @Tags         auth
 // @Accept       json
 // @Produce      json
-// @Param        credentials  body      LoginRequest  true  "Login credentials"
+// @Param        credentials  body      LoginRequest  true  "Учётные данные для входа"
 // @Success      200          {object}  UserResponse
 // @Failure      400          {object}  ErrorResponse
 // @Failure      401          {object}  ErrorResponse
@@ -50,9 +50,9 @@ func Login(c *gin.Context) {
 	c.JSON(http.StatusOK, toUserResponse(user))
 }
 
-// Logout godoc
-// @Summary      Logout
-// @Description  Clear session cookie
+// Logout: документация Godoc.
+// @Summary      Выход
+// @Description  Очистить cookie сессии
 // @Tags         auth
 // @Produce      json
 // @Success      200  {object}  MessageResponse

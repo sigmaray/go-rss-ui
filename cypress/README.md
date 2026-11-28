@@ -1,74 +1,74 @@
-# Cypress Tests for Go RSS UI Application
+# Тесты Cypress для Go RSS UI
 
-End-to-end tests for the Go RSS UI application using Cypress.
+Сквозные тесты приложения Go RSS UI с использованием Cypress.
 
-## Prerequisites
+## Требования
 
-1. Node.js and npm installed
-2. PostgreSQL database available (test database recommended, e.g. `go_rss_ui_test`)
-3. Go application running on `http://localhost:8083` with Cypress mode enabled (see below)
+1. Установленные Node.js и npm.
+2. Доступная база PostgreSQL; рекомендуется отдельная тестовая база, например `go_rss_ui_test`.
+3. Приложение Go запущено по адресу `http://localhost:8083` в режиме Cypress.
 
-## Starting the Application for Tests
+## Запуск приложения для тестов
 
-Cypress tests call `/tools/*` endpoints (`clear-all-tables`, `seed-users`, `clear-table`, etc.) and fetch from `/test_feeds/*`. Those routes are only available when Cypress mode is enabled:
+Тесты используют маршруты `/tools/*` (очистка таблиц, создание пользователей и т. п.) и загружают данные из `/test_feeds/*`. Эти маршруты доступны только в режиме Cypress:
 
 ```bash
 GO_RSS_UI_PORT=8083 GO_RSS_UI_DB_NAME=go_rss_ui_test GO_RSS_UI_CYPRESS=1 go run . server
 
-# Or with hot reload:
+# Либо с автоматической перезагрузкой:
 GO_RSS_UI_CYPRESS=true GO_RSS_UI_PORT=8083 GO_RSS_UI_DB_NAME=go_rss_ui_test air
 ```
 
-Set `GO_RSS_UI_CYPRESS=1` or `GO_RSS_UI_CYPRESS=true` (also accepts `yes` / `on`). Without this, `/tools/*` and `/test_feeds/*` are not registered and database setup commands in tests will fail.
+Для включения режима укажите `GO_RSS_UI_CYPRESS=1` или `GO_RSS_UI_CYPRESS=true` (также принимаются `yes` и `on`). Без этого режима маршруты `/tools/*` и `/test_feeds/*` не регистрируются, поэтому подготовка базы данных тестами завершится ошибкой.
 
-## Installation
+## Установка
 
 ```bash
 npm install
 ```
 
-## Running Tests
+## Запуск тестов
 
-### Open Cypress Test Runner (Interactive)
+Открыть интерактивный запускатель Cypress:
 
 ```bash
 npm run cypress:open
 ```
 
-### Run All Tests (Headless)
+Запустить все тесты без окна браузера:
 
 ```bash
 npm run cypress:run
-# alias:
+# псевдоним:
 npm test
 ```
 
-### Run Tests with Browser Visible
+Запустить тесты с видимым окном браузера:
 
 ```bash
 npm run cypress:run:headed
-# alias:
+# псевдоним:
 npm test:headed
 ```
 
-## Test Structure
+## Состав тестов
 
-| Spec | Coverage |
-|------|----------|
-| `cypress/e2e/home.cy.js` | Home page (title, no navbar when logged out) — no DB setup |
-| `cypress/e2e/health.cy.js` | Uptime probes (`HEAD /`, `GET`/`HEAD /health`) — no DB setup |
-| `cypress/e2e/auth.cy.js` | Authentication (login, logout, redirects, invalid credentials) |
-| `cypress/e2e/admin.cy.js` | Admin panel (users table, logout button) |
-| `cypress/e2e/feeds.cy.js` | Feed CRUD, active state, optional per-feed interval, validation, bulk delete |
-| `cypress/e2e/items.cy.js` | Items list/detail, empty state, bulk delete |
-| `cypress/e2e/settings.cy.js` | Global feed fetch interval settings, validation, and connection string examples on `/admin/info` |
-| `cypress/e2e/user_management.cy.js` | User CRUD, validation, uniqueness |
-| `cypress/e2e/test_feeds.cy.js` | Fetching items from test feeds, item links on home page, fetch error handling |
-| `cypress/e2e/tools.cy.js` | `/tools` actions to disable and enable all feeds |
-| `cypress/e2e/integration.cy.js` | Full login/logout journey, failed login retry |
-| `cypress/e2e/api.cy.js` | REST API (`/api/v1`): auth, users, feeds, items CRUD, fetch, Swagger |
+| Спецификация | Проверки |
+|---|---|
+| `cypress/e2e/home.cy.js` | Главная страница, заголовок и отсутствие панели навигации без входа; база не нужна |
+| `cypress/e2e/health.cy.js` | Проверки доступности (`HEAD /`, `GET` и `HEAD /health`); база не нужна |
+| `cypress/e2e/auth.cy.js` | Вход, выход, перенаправления и неверные учётные данные |
+| `cypress/e2e/admin.cy.js` | Панель администратора, таблица пользователей и кнопка выхода |
+| `cypress/e2e/feeds.cy.js` | CRUD лент, активность, необязательный интервал, проверка данных и массовое удаление |
+| `cypress/e2e/items.cy.js` | Список и подробности записей, пустое состояние и массовое удаление |
+| `cypress/e2e/settings.cy.js` | Настройка интервала загрузки и примеры строк подключения на `/admin/info` |
+| `cypress/e2e/user_management.cy.js` | CRUD пользователей, проверка данных и уникальности |
+| `cypress/e2e/test_feeds.cy.js` | Загрузка тестовых лент, ссылки на записи и обработка ошибок |
+| `cypress/e2e/tools.cy.js` | Отключение и включение всех лент через `/tools` |
+| `cypress/e2e/integration.cy.js` | Полный сценарий входа и выхода, повтор после неудачного входа |
+| `cypress/e2e/api.cy.js` | REST API `/api/v1`: авторизация, CRUD пользователей, лент и записей, загрузка и Swagger |
 
-Most specs reset the database once per file in a `before()` hook:
+Большинство спецификаций сбрасывает базу один раз перед запуском файла в хуке `before()`:
 
 ```javascript
 before(() => {
@@ -77,45 +77,45 @@ before(() => {
 })
 ```
 
-Specs that require an authenticated session also call `cy.loginWithSession()` in `beforeEach()`.
+Спецификации, которым нужна авторизованная сессия, также вызывают `cy.loginWithSession()` в `beforeEach()`.
 
-## Custom Commands
+## Пользовательские команды
 
-Defined in `cypress/support/commands.js`:
+Команды определены в `cypress/support/commands.js`:
 
-| Command | Description |
-|---------|-------------|
-| `cy.clearAllTables()` | Clear all tables via `POST /tools/clear-all-tables` |
-| `cy.seedUsers()` | Create default admin user via `POST /tools/seed-users` |
-| `cy.clearTable(tableName)` | Clear one table (`users`, `feeds`, or `items`) via `POST /tools/clear-table` |
-| `cy.loginWithSession(username, password)` | Log in with `cy.session` (default: `admin` / `password`); cached per spec file |
-| `cy.login(username, password)` | Log in without session caching (default: `admin` / `password`) |
-| `cy.logout()` | Log out the current user |
-| `cy.shouldBeLoggedIn()` | Assert URL includes `/admin` |
-| `cy.shouldBeLoggedOut()` | Assert URL is the home page |
-| `cy.stubConfirm(accept)` | Stub `window.confirm` dialogs (default: accept) |
-| `cy.apiLogin(username, password)` | Log in via `POST /api/v1/auth/login` (default: `admin` / `password`) |
-| `cy.apiLoginWithSession(username, password)` | API login with `cy.session` caching (default: `admin` / `password`) |
-| `cy.apiLogout()` | Log out via `POST /api/v1/auth/logout` |
-| `cy.apiRequest(options)` | HTTP request to API; `url` may be absolute (`/api/v1/...`) or relative (`users`) |
+| Команда | Назначение |
+|---|---|
+| `cy.clearAllTables()` | Очистить таблицы через `POST /tools/clear-all-tables` |
+| `cy.seedUsers()` | Создать администратора через `POST /tools/seed-users` |
+| `cy.clearTable(tableName)` | Очистить таблицу `users`, `feeds` или `items` через `POST /tools/clear-table` |
+| `cy.loginWithSession(username, password)` | Войти с кэшированием `cy.session` в пределах файла тестов; по умолчанию `admin` / `password` |
+| `cy.login(username, password)` | Войти без кэширования сессии; значения по умолчанию `admin` / `password` |
+| `cy.logout()` | Выйти из текущей учётной записи |
+| `cy.shouldBeLoggedIn()` | Проверить, что URL содержит `/admin` |
+| `cy.shouldBeLoggedOut()` | Проверить, что открыт адрес главной страницы |
+| `cy.stubConfirm(accept)` | Подменить диалог `window.confirm`; по умолчанию подтвердить |
+| `cy.apiLogin(username, password)` | Войти через `POST /api/v1/auth/login` |
+| `cy.apiLoginWithSession(username, password)` | Войти через API с кэшированием `cy.session` |
+| `cy.apiLogout()` | Выйти через `POST /api/v1/auth/logout` |
+| `cy.apiRequest(options)` | Отправить запрос к API; `url` может быть абсолютным (`/api/v1/...`) или относительным (`users`) |
 
-Tool commands accept HTTP `200` or `302` responses (the Go handlers may redirect to `/tools`). The tools spec verifies the bulk feed status actions; the settings spec verifies the global polling interval and that `/admin/info` documents PostgreSQL and Redis URL examples.
+Команды инструментов принимают ответы HTTP `200` или `302`, поскольку обработчики Go могут перенаправлять на `/tools`. Тест инструментов проверяет массовое изменение состояния лент. Тест настроек проверяет глобальный интервал опроса и примеры URL PostgreSQL и Redis на `/admin/info`.
 
-## Test Data
+## Тестовые данные
 
-- Default admin user: username `admin`, password `password` (created by `seed-users` / `cy.seedUsers()`)
-- Application base URL: `http://localhost:8083` (override with `CYPRESS_BASE_URL` if needed)
-- Application must run with `GO_RSS_UI_CYPRESS=1`
+- Администратор: имя `admin`, пароль `password` (создаётся через `seed-users` или `cy.seedUsers()`).
+- Базовый адрес приложения: `http://localhost:8083`; при необходимости задайте `CYPRESS_BASE_URL`.
+- Приложение должно быть запущено с `GO_RSS_UI_CYPRESS=1`.
 
-## Configuration
+## Настройки
 
-Defined in `cypress.config.js`:
+Параметры определены в `cypress.config.js`:
 
-- Base URL: `http://localhost:8083`
-- Viewport: 1280×720
-- Timeouts: 10 s (commands), 15 s (requests/responses)
-- Retries: 2 in run mode, 0 in open mode
-- Video recording: disabled
-- Screenshots on failure: enabled
+- базовый адрес: `http://localhost:8083`;
+- размер окна: 1280×720;
+- тайм-ауты: 10 секунд для команд и 15 секунд для запросов и ответов;
+- повторные попытки: 2 при запуске и 0 в интерактивном режиме;
+- запись видео выключена;
+- снимки экрана при ошибках включены.
 
-Support files are loaded from `cypress/support/e2e.js`, which imports `commands.js`.
+Файлы поддержки загружаются из `cypress/support/e2e.js`, который подключает `commands.js`.

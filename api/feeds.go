@@ -1,4 +1,4 @@
-// This file implements REST API endpoints for listing and managing RSS feeds.
+// Этот файл реализует конечные точки REST API для просмотра и управления RSS-лентами.
 package api
 
 import (
@@ -12,12 +12,12 @@ import (
 	"go-rss-ui/validation"
 )
 
-// ListFeeds godoc
-// @Summary      List feeds
-// @Description  Returns paginated list of RSS feeds
+// ListFeeds: документация Godoc.
+// @Summary      Список лент
+// @Description  Возвращает список RSS-лент с пагинацией
 // @Tags         feeds
 // @Produce      json
-// @Param        page  query     int  false  "Page number"  default(1)
+// @Param        page  query     int  false  "Номер страницы"  default(1)
 // @Success      200   {object}  PaginatedFeedsResponse
 // @Failure      401   {object}  ErrorResponse
 // @Security     CookieAuth
@@ -40,12 +40,12 @@ func ListFeeds(c *gin.Context) {
 	})
 }
 
-// GetFeed godoc
-// @Summary      Get feed
-// @Description  Returns a single feed by ID
+// GetFeed: документация Godoc.
+// @Summary      Получить ленту
+// @Description  Возвращает ленту по идентификатору
 // @Tags         feeds
 // @Produce      json
-// @Param        id   path      int  true  "Feed ID"
+// @Param        id   path      int  true  "Идентификатор ленты"
 // @Success      200  {object}  FeedResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse
@@ -67,13 +67,13 @@ func GetFeed(c *gin.Context) {
 	c.JSON(http.StatusOK, toFeedResponse(feed))
 }
 
-// CreateFeed godoc
-// @Summary      Create feed
-// @Description  Add a new RSS feed URL
+// CreateFeed: документация Godoc.
+// @Summary      Создать ленту
+// @Description  Добавить URL RSS-ленты
 // @Tags         feeds
 // @Accept       json
 // @Produce      json
-// @Param        feed  body      validation.FeedInput  true  "Feed data"
+// @Param        feed  body      validation.FeedInput  true  "Данные ленты"
 // @Success      201   {object}  FeedResponse
 // @Failure      400   {object}  ErrorResponse
 // @Failure      401   {object}  ErrorResponse
@@ -114,14 +114,14 @@ func CreateFeed(c *gin.Context) {
 	c.JSON(http.StatusCreated, toFeedResponse(feed))
 }
 
-// UpdateFeed godoc
-// @Summary      Update feed
-// @Description  Update feed URL
+// UpdateFeed: документация Godoc.
+// @Summary      Обновить ленту
+// @Description  Обновить URL ленты
 // @Tags         feeds
 // @Accept       json
 // @Produce      json
-// @Param        id    path      int                   true  "Feed ID"
-// @Param        feed  body      validation.FeedInput  true  "Feed data"
+// @Param        id    path      int                   true  "Идентификатор ленты"
+// @Param        feed  body      validation.FeedInput  true  "Данные ленты"
 // @Success      200   {object}  FeedResponse
 // @Failure      400   {object}  ErrorResponse
 // @Failure      401   {object}  ErrorResponse
@@ -174,12 +174,12 @@ func UpdateFeed(c *gin.Context) {
 	c.JSON(http.StatusOK, toFeedResponse(feed))
 }
 
-// DeleteFeed godoc
-// @Summary      Delete feed
-// @Description  Permanently delete a feed and its items
+// DeleteFeed: документация Godoc.
+// @Summary      Удалить ленту
+// @Description  Безвозвратно удалить ленту и её записи
 // @Tags         feeds
 // @Produce      json
-// @Param        id   path      int  true  "Feed ID"
+// @Param        id   path      int  true  "Идентификатор ленты"
 // @Success      204  "No Content"
 // @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse
@@ -207,12 +207,12 @@ func DeleteFeed(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-// FetchFeed godoc
-// @Summary      Fetch feed
-// @Description  Fetch and process a single RSS feed
+// FetchFeed: документация Godoc.
+// @Summary      Загрузить ленту
+// @Description  Загрузить и обработать одну RSS-ленту
 // @Tags         feeds
 // @Produce      json
-// @Param        id   path      int  true  "Feed ID"
+// @Param        id   path      int  true  "Идентификатор ленты"
 // @Success      200  {object}  FetchFeedResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse

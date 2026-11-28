@@ -1,4 +1,4 @@
-// This file implements the HTTP health endpoint used to check whether the server is running.
+// Этот файл реализует HTTP-конечную точку проверки работоспособности сервера.
 package handlers
 
 import (
@@ -7,7 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Health responds to uptime and container health probes.
+// Health отвечает на проверки доступности сервера и состояния контейнера.
 func Health(c *gin.Context) {
 	if c.Request.Method == http.MethodHead {
 		c.Status(http.StatusOK)

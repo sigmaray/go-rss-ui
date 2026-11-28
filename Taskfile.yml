@@ -12,7 +12,7 @@ tasks:
     cmds:
       - task --list-all
 
-  # Development environment with the app and bundled PostgreSQL / Redis.
+  # Среда разработки с приложением и встроенными PostgreSQL / Redis.
   dev:docker:
     desc: Build and run the development app with Air hot reload and infrastructure
     cmds:
@@ -115,7 +115,7 @@ tasks:
       - 'test -f "{{.DUMP_FILE}}"'
       - '{{.COMPOSE_DEV}} exec -T postgres pg_restore -U "${GO_RSS_UI_DB_USER:-postgres}" -d "${GO_RSS_UI_DB_NAME:-go_rss_ui}" --clean --if-exists --no-owner --no-privileges --exit-on-error < "{{.DUMP_FILE}}"'
 
-  # Production app connected to PostgreSQL and Redis on shared infra.
+  # Production-приложение подключено к общим PostgreSQL и Redis.
   prod:docker:
     desc: Build and start the app on the shared infra network
     cmds:
@@ -203,7 +203,7 @@ tasks:
     cmds:
       - "{{.COMPOSE_PROD}} exec -T app ./go-rss-ui feeds-enable-all"
 
-  # Production app with persistent PostgreSQL and Redis managed by Compose.
+  # Production-приложение с постоянными PostgreSQL и Redis под управлением Compose.
   prod:docker:with-infra:
     desc: Build and start the app with its own PostgreSQL and Redis
     cmds:
@@ -291,7 +291,7 @@ tasks:
     cmds:
       - "{{.COMPOSE_PROD_WITH_INFRA}} exec -T app ./go-rss-ui feeds-enable-all"
 
-  # Local development and Cypress.
+  # Локальная разработка и Cypress.
   run:
     desc: Run the application locally
     cmds:

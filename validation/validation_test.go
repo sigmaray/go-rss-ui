@@ -1,4 +1,4 @@
-// This file tests validation rules for user creation input.
+// Этот файл проверяет правила валидации данных для создания пользователя.
 package validation_test
 
 import (
@@ -9,9 +9,9 @@ import (
 	"go-rss-ui/validation"
 )
 
-// TestUserInputCreate verifies required fields and validation rules for new users.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestUserInputCreate проверяет обязательные поля и правила валидации новых пользователей.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestUserInputCreate(t *testing.T) {
 	tests := []struct {
 		name        string

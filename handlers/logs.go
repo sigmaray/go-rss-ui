@@ -1,4 +1,4 @@
-// This file renders feed-fetch logs, structured application logs, and activity charts.
+// Этот файл отображает журналы загрузки лент, структурированные журналы приложения и графики активности.
 package handlers
 
 import (
@@ -13,7 +13,7 @@ import (
 	"go-rss-ui/services"
 )
 
-// ZerologEntry represents a log entry from Redis
+// ZerologEntry представляет запись журнала из Redis.
 type ZerologEntry struct {
 	Level   string                 `json:"level"`
 	Time    string                 `json:"time"`
@@ -25,11 +25,11 @@ type ZerologEntry struct {
 	RawJSON string                 `json:"-"`
 }
 
-// ShowLogs renders recent RSS feed fetch results.
+// ShowLogs отображает последние результаты загрузки RSS-лент.
 func ShowLogs(c *gin.Context) {
 	entries := services.GetLogEntries()
-	// Redis LPUSH adds to the left, so LRANGE 0 999 returns newest first
-	// No need to reverse - newest logs are already at the beginning
+	// Redis LPUSH добавляет в начало, поэтому LRANGE 0 999 возвращает сначала новые записи.
+	// Обратный порядок не нужен: новые записи уже находятся в начале.
 
 	data := getTemplateData(c, gin.H{
 		"title":   "Feed Fetching Log",
@@ -38,11 +38,11 @@ func ShowLogs(c *gin.Context) {
 	c.HTML(http.StatusOK, "logs.html", data)
 }
 
-// ShowZerolog renders structured application logs, optionally filtered by level.
+// ShowZerolog отображает структурированные журналы приложения с необязательной фильтрацией по уровню.
 func ShowZerolog(c *gin.Context) {
 	var entries []ZerologEntry
 
-	// Get filter level from query parameter, default to "all"
+	// Получить уровень фильтра из параметра запроса; по умолчанию — "all".
 	filterLevel := c.DefaultQuery("level", "all")
 
 	if app.RedisClient == nil {
@@ -56,7 +56,7 @@ func ShowZerolog(c *gin.Context) {
 		return
 	}
 
-	// Get logs from Redis (up to 1000 entries)
+	// Получить из Redis до 1000 записей журнала.
 	logs, err := app.RedisClient.LRange(app.RedisCtx, "app:logs", 0, 999).Result()
 	if err != nil {
 		app.Logger.Error().Err(err).Msg("Failed to get logs from Redis")
@@ -70,13 +70,13 @@ func ShowZerolog(c *gin.Context) {
 		return
 	}
 
-	// Parse JSON logs
-	// Redis LPUSH adds to the left, so LRANGE 0 999 returns newest first
-	// No need to reverse - newest logs are already at the beginning
+	// Разобрать журналы JSON.
+	// Redis LPUSH добавляет в начало, поэтому LRANGE 0 999 возвращает сначала новые записи.
+	// Обратный порядок не нужен: новые записи уже находятся в начале.
 	for _, logJSON := range logs {
 		var entry ZerologEntry
 		if err := json.Unmarshal([]byte(logJSON), &entry); err != nil {
-			// If parsing fails, create a basic entry
+			// Если разбор не удался, создать базовую запись.
 			entry = ZerologEntry{
 				Level:   "unknown",
 				Message: "Failed to parse log entry",
@@ -86,7 +86,7 @@ func ShowZerolog(c *gin.Context) {
 			entry.RawJSON = logJSON
 		}
 
-		// Filter by level if not "all"
+		// Фильтровать по уровню, если выбрано не "all".
 		if filterLevel == "all" || strings.EqualFold(entry.Level, filterLevel) {
 			entries = append(entries, entry)
 		}
@@ -100,7 +100,7 @@ func ShowZerolog(c *gin.Context) {
 	c.HTML(http.StatusOK, "zerolog.html", data)
 }
 
-// ShowChart renders feed-fetch and item-creation statistics.
+// ShowChart отображает статистику загрузки лент и создания записей.
 func ShowChart(c *gin.Context) {
 	itemsStats := services.GetItemsCreatedStats()
 	dailyLabels, itemsDailyData := services.GetItemsCreatedDailyChartData()

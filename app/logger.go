@@ -1,4 +1,4 @@
-// This file initializes the application logger and writes structured logs to stdout and Redis.
+// Этот файл настраивает журнал приложения и записывает структурированные сообщения в stdout и Redis.
 package app
 
 import (
@@ -13,7 +13,7 @@ import (
 	"go-rss-ui/config"
 )
 
-// Global logger and Redis client
+// Глобальный журнал и клиент Redis.
 var (
 	Logger      *zerolog.Logger
 	RedisClient *redis.Client
@@ -22,7 +22,7 @@ var (
 
 const redisLogsKey = "app:logs"
 
-// RedisLogWriter implements io.Writer to write logs to Redis
+// RedisLogWriter реализует io.Writer для записи журналов в Redis.
 type RedisLogWriter struct {
 	client *redis.Client
 	ctx    context.Context
@@ -30,25 +30,25 @@ type RedisLogWriter struct {
 	maxLen int64
 }
 
-// Write stores supported structured log entries in Redis and reports the input as consumed.
-// Receiver w is the Redis-backed writer whose client, key, and entry limit control storage.
-// Arguments:
-// p contains the serialized structured log entry passed to the Redis writer.
+// Write сохраняет поддерживаемые структурированные записи в Redis и сообщает, что данные обработаны.
+// Получатель w — средство записи в Redis; его клиент, ключ и лимит записей определяют хранение.
+// Параметры:
+// p содержит сериализованную структурированную запись журнала для записи в Redis.
 func (w *RedisLogWriter) Write(p []byte) (n int, err error) {
-	// Parse JSON to check log level
+	// Разобрать JSON, чтобы определить уровень журнала.
 	var logData map[string]interface{}
 	if err := json.Unmarshal(p, &logData); err != nil {
 		return len(p), nil // Ignore parsing errors
 	}
 
-	// Filter only info and error levels
+	// Оставить только уровни info и error.
 	level, ok := logData["level"].(string)
 	if !ok {
 		return len(p), nil
 	}
 
 	if level == "info" || level == "error" {
-		// Use pipeline for atomicity
+		// Использовать конвейер для атомарности операций.
 		pipe := w.client.Pipeline()
 		pipe.LPush(w.ctx, w.key, string(p))
 		pipe.LTrim(w.ctx, w.key, 0, w.maxLen-1)
@@ -58,11 +58,11 @@ func (w *RedisLogWriter) Write(p []byte) (n int, err error) {
 	return len(p), nil
 }
 
-// InitLogger initializes zerolog with Redis writer
+// InitLogger настраивает zerolog со средством записи в Redis.
 func InitLogger() {
 	RedisCtx = context.Background()
 
-	// Create Redis client from the URL or individual settings.
+	// Создать клиент Redis по URL или отдельным параметрам.
 	opts, err := config.GetRedisOptions()
 	if err != nil {
 		tempLogger := zerolog.New(os.Stdout).With().
@@ -75,11 +75,11 @@ func InitLogger() {
 	}
 	RedisClient = redis.NewClient(opts)
 
-	// Test Redis connection
+	// Проверить подключение к Redis.
 	_, err = RedisClient.Ping(RedisCtx).Result()
 	if err != nil {
 		RedisClient = nil
-		// If Redis is not available, log to stdout only
+		// Если Redis недоступен, записывать журнал только в stdout.
 		tempLogger := zerolog.New(os.Stdout).With().
 			Timestamp().
 			Str("service", "go-rss-ui").
@@ -89,7 +89,7 @@ func InitLogger() {
 		return
 	}
 
-	// Create Redis writer
+	// Создать средство записи в Redis.
 	redisWriter := &RedisLogWriter{
 		client: RedisClient,
 		ctx:    RedisCtx,
@@ -97,7 +97,7 @@ func InitLogger() {
 		maxLen: 1000,
 	}
 
-	// MultiWriter: log to both stdout and Redis
+	// MultiWriter: записывать журнал и в stdout, и в Redis.
 	multi := io.MultiWriter(
 		zerolog.ConsoleWriter{Out: os.Stdout, TimeFormat: time.RFC3339},
 		redisWriter,

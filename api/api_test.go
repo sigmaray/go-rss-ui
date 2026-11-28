@@ -1,4 +1,4 @@
-// This file tests the REST API routes, authentication, validation, and CRUD behavior with an isolated database.
+// Этот файл проверяет маршруты REST API, авторизацию, валидацию и CRUD-операции на отдельной базе данных.
 package api_test
 
 import (
@@ -25,9 +25,9 @@ import (
 	"gorm.io/gorm"
 )
 
-// setupTestDB creates an isolated in-memory database for API tests.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// setupTestDB создаёт отдельную базу данных в памяти для тестов API.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func setupTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
@@ -37,9 +37,9 @@ func setupTestDB(t *testing.T) *gorm.DB {
 	return db
 }
 
-// setupTestRouter registers API routes on a test Gin engine.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// setupTestRouter регистрирует маршруты API в тестовом движке Gin.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func setupTestRouter(t *testing.T) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
@@ -61,9 +61,9 @@ func setupTestRouter(t *testing.T) *gin.Engine {
 	return router
 }
 
-// seedAdminUser creates and returns the administrator used in API tests.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// seedAdminUser создаёт и возвращает администратора для тестов API.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func seedAdminUser(t *testing.T) models.User {
 	t.Helper()
 	user := models.User{Username: "admin", Password: "password123"}
@@ -71,12 +71,12 @@ func seedAdminUser(t *testing.T) models.User {
 	return user
 }
 
-// apiLogin authenticates through the API and returns the session cookie.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
-// router is the Gin engine that receives the login request.
-// username is the account name included in the login request.
-// password is the plaintext credential included in the login request.
+// apiLogin выполняет вход через API и возвращает cookie сессии.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
+// router — движок Gin, принимающий запрос входа.
+// username — имя учётной записи в запросе входа.
+// password — пароль в открытом виде в запросе входа.
 func apiLogin(t *testing.T, router *gin.Engine, username, password string) *http.Cookie {
 	t.Helper()
 	body, err := json.Marshal(map[string]string{
@@ -96,14 +96,14 @@ func apiLogin(t *testing.T, router *gin.Engine, username, password string) *http
 	return cookies[0]
 }
 
-// authenticatedRequest sends an API request with the supplied session cookie.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
-// router is the Gin engine that handles the request.
-// method is the HTTP method used by the request under test.
-// path is the request URL path exercised by the test.
-// body contains the serialized request payload sent to the API.
-// cookie carries the authenticated session for the request under test.
+// authenticatedRequest отправляет запрос API с переданной cookie сессии.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
+// router — движок Gin, обрабатывающий запрос.
+// method — HTTP-метод проверяемого запроса.
+// path — путь URL запроса, проверяемого тестом.
+// body содержит сериализованные данные запроса, отправляемые в API.
+// cookie содержит авторизованную сессию проверяемого запроса.
 func authenticatedRequest(t *testing.T, router *gin.Engine, method, path string, body []byte, cookie *http.Cookie) *httptest.ResponseRecorder {
 	t.Helper()
 	var req *http.Request
@@ -121,9 +121,9 @@ func authenticatedRequest(t *testing.T, router *gin.Engine, method, path string,
 	return w
 }
 
-// TestAuthLoginSuccess verifies valid credentials create an authenticated session.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestAuthLoginSuccess проверяет, что корректные учётные данные создают авторизованную сессию.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestAuthLoginSuccess(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -138,9 +138,9 @@ func TestAuthLoginSuccess(t *testing.T) {
 	assert.NotZero(t, resp.ID)
 }
 
-// TestAuthLoginInvalidCredentials verifies invalid credentials are rejected.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestAuthLoginInvalidCredentials проверяет отклонение неверных учётных данных.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestAuthLoginInvalidCredentials(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -154,9 +154,9 @@ func TestAuthLoginInvalidCredentials(t *testing.T) {
 	assert.Equal(t, "invalid credentials", resp.Error)
 }
 
-// TestAuthLogout verifies that an authenticated session can be cleared.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestAuthLogout проверяет возможность завершить авторизованную сессию.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestAuthLogout(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -166,9 +166,9 @@ func TestAuthLogout(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 }
 
-// TestUsersUnauthorized verifies user endpoints require authentication.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestUsersUnauthorized проверяет, что конечные точки пользователей требуют авторизации.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestUsersUnauthorized(t *testing.T) {
 	router := setupTestRouter(t)
 
@@ -176,15 +176,15 @@ func TestUsersUnauthorized(t *testing.T) {
 	assert.Equal(t, http.StatusUnauthorized, w.Code)
 }
 
-// TestUsersCRUD verifies creating, listing, updating, and deleting users through the API.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestUsersCRUD проверяет создание, просмотр, изменение и удаление пользователей через API.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestUsersCRUD(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
 	cookie := apiLogin(t, router, "admin", "password123")
 
-	// Create user
+	// Создать пользователя.
 	createBody := []byte(`{"username":"newuser","password":"password123"}`)
 	w := authenticatedRequest(t, router, http.MethodPost, "/api/v1/users", createBody, cookie)
 	assert.Equal(t, http.StatusCreated, w.Code)
@@ -193,7 +193,7 @@ func TestUsersCRUD(t *testing.T) {
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &created))
 	assert.Equal(t, "newuser", created.Username)
 
-	// List users
+	// Получить список пользователей.
 	w = authenticatedRequest(t, router, http.MethodGet, "/api/v1/users", nil, cookie)
 	assert.Equal(t, http.StatusOK, w.Code)
 
@@ -201,7 +201,7 @@ func TestUsersCRUD(t *testing.T) {
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &list))
 	assert.GreaterOrEqual(t, len(list.Items), 2)
 
-	// Get user
+	// Получить пользователя.
 	w = authenticatedRequest(t, router, http.MethodGet, "/api/v1/users/"+itoa(created.ID), nil, cookie)
 	assert.Equal(t, http.StatusOK, w.Code)
 
@@ -209,7 +209,7 @@ func TestUsersCRUD(t *testing.T) {
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &fetched))
 	assert.Equal(t, created.ID, fetched.ID)
 
-	// Update user
+	// Обновить пользователя.
 	updateBody := []byte(`{"username":"updateduser","password":"newpassword1"}`)
 	w = authenticatedRequest(t, router, http.MethodPut, "/api/v1/users/"+itoa(created.ID), updateBody, cookie)
 	assert.Equal(t, http.StatusOK, w.Code)
@@ -218,7 +218,7 @@ func TestUsersCRUD(t *testing.T) {
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &updated))
 	assert.Equal(t, "updateduser", updated.Username)
 
-	// Delete user
+	// Удалить пользователя.
 	w = authenticatedRequest(t, router, http.MethodDelete, "/api/v1/users/"+itoa(created.ID), nil, cookie)
 	assert.Equal(t, http.StatusNoContent, w.Code)
 
@@ -226,9 +226,9 @@ func TestUsersCRUD(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, w.Code)
 }
 
-// TestUsersCreateValidation verifies invalid user data is rejected by the API.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestUsersCreateValidation проверяет, что API отклоняет некорректные данные пользователя.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestUsersCreateValidation(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -239,9 +239,9 @@ func TestUsersCreateValidation(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 }
 
-// TestFeedsCRUD verifies creating, listing, updating, and deleting feeds through the API.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestFeedsCRUD проверяет создание, просмотр, изменение и удаление лент через API.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestFeedsCRUD(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -280,9 +280,9 @@ func TestFeedsCRUD(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, w.Code)
 }
 
-// TestFeedsCreateDuplicateURL verifies duplicate feed URLs are rejected.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestFeedsCreateDuplicateURL проверяет отклонение повторяющихся URL лент.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestFeedsCreateDuplicateURL(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -296,9 +296,9 @@ func TestFeedsCreateDuplicateURL(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 }
 
-// TestItemsListAndGet verifies item listing and retrieval through the API.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestItemsListAndGet проверяет просмотр списка и получение записи через API.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestItemsListAndGet(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -336,9 +336,9 @@ func TestItemsListAndGet(t *testing.T) {
 	assert.Equal(t, feed.ID, fetched.FeedID)
 }
 
-// TestItemsNotFound verifies requesting a missing item returns a not-found response.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestItemsNotFound проверяет, что запрос отсутствующей записи возвращает ответ «не найдено».
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestItemsNotFound(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -348,9 +348,9 @@ func TestItemsNotFound(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, w.Code)
 }
 
-// itoa converts an unsigned integer to its decimal string representation.
-// Arguments:
-// n is the unsigned integer to convert to decimal text.
+// itoa преобразует беззнаковое целое число в десятичную строку.
+// Параметры:
+// n — беззнаковое целое число для преобразования в десятичную строку.
 func itoa(n uint) string {
 	return strconv.FormatUint(uint64(n), 10)
 }

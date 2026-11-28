@@ -1,4 +1,4 @@
-// This file tests command-layer operations for feeds and user accounts.
+// Этот файл проверяет операции командного уровня для лент и учётных записей пользователей.
 package commands_test
 
 import (
@@ -16,9 +16,9 @@ import (
 	"gorm.io/gorm"
 )
 
-// setupTestDB creates a clean in-memory database for command tests.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// setupTestDB создаёт чистую базу данных в памяти для тестов команд.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func setupTestDB(t *testing.T) *gorm.DB {
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
 	if err != nil {
@@ -33,15 +33,15 @@ func setupTestDB(t *testing.T) *gorm.DB {
 	return db
 }
 
-// initTestLogger configures the application logger for command tests.
+// initTestLogger настраивает журнал приложения для тестов команд.
 func initTestLogger() {
 	logger := zerolog.New(os.Stderr).With().Timestamp().Logger()
 	app.Logger = &logger
 }
 
-// TestSeedFeedsWithURLs verifies feed seeding handles new and duplicate URLs.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestSeedFeedsWithURLs проверяет добавление лент с новыми и повторяющимися URL.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestSeedFeedsWithURLs(t *testing.T) {
 	initTestLogger()
 
@@ -123,9 +123,9 @@ func TestSeedFeedsWithURLs(t *testing.T) {
 	}
 }
 
-// TestSeedFeeds verifies the default feed seeding command uses built-in URLs.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestSeedFeeds проверяет, что команда добавления лент использует встроенные URL.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestSeedFeeds(t *testing.T) {
 	initTestLogger()
 
@@ -140,9 +140,9 @@ func TestSeedFeeds(t *testing.T) {
 	assert.Greater(t, len(defaultFeeds), 0, "Should have default feeds")
 }
 
-// TestGetDefaultFeeds verifies the default feed list is populated and valid.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestGetDefaultFeeds проверяет, что список лент по умолчанию заполнен и корректен.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestGetDefaultFeeds(t *testing.T) {
 	feeds := commands.GetDefaultFeeds()
 
@@ -155,9 +155,9 @@ func TestGetDefaultFeeds(t *testing.T) {
 	}
 }
 
-// TestSeedUsers verifies seeding creates the default administrator account.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestSeedUsers проверяет, что создание начальных данных добавляет администратора по умолчанию.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestSeedUsers(t *testing.T) {
 	initTestLogger()
 
@@ -214,9 +214,9 @@ func TestSeedUsers(t *testing.T) {
 	}
 }
 
-// TestCreateUser verifies the user creation command stores valid accounts.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestCreateUser проверяет, что команда создания сохраняет корректные учётные записи.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestCreateUser(t *testing.T) {
 	initTestLogger()
 

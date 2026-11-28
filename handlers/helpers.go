@@ -1,4 +1,4 @@
-// This file contains shared web-handler helpers for template data, pagination, sessions, and flash messages.
+// Этот файл содержит общие вспомогательные функции обработчиков для шаблонов, пагинации, сессий и flash-сообщений.
 package handlers
 
 import (
@@ -10,14 +10,14 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// getTemplateData collects all template data from context (auth, flash messages, CYPRESS mode)
-// data contains page-specific values to enrich with authentication, flash, and path data.
+// getTemplateData собирает данные шаблона из контекста (авторизация, flash-сообщения, режим CYPRESS).
+// data содержит данные страницы, дополняемые сведениями об авторизации, flash-сообщениями и путём.
 func getTemplateData(c *gin.Context, data gin.H) gin.H {
 	if data == nil {
 		data = gin.H{}
 	}
 
-	// Add authentication info
+	// Добавить сведения об авторизации.
 	if isAuth, exists := c.Get("isAuthenticated"); exists {
 		data["isAuthenticated"] = isAuth
 	}
@@ -25,7 +25,7 @@ func getTemplateData(c *gin.Context, data gin.H) gin.H {
 		data["username"] = username
 	}
 
-	// Add flash messages
+	// Добавить flash-сообщения.
 	if success, exists := c.Get("success"); exists {
 		data["success"] = success
 	}
@@ -33,52 +33,52 @@ func getTemplateData(c *gin.Context, data gin.H) gin.H {
 		data["error"] = error
 	}
 
-	// Add CYPRESS mode info
+	// Добавить сведения о режиме CYPRESS.
 	if isCypressMode, exists := c.Get("isCypressMode"); exists {
 		data["isCypressMode"] = isCypressMode
 	}
 
-	// Add current path for active menu highlighting
+	// Добавить текущий путь для выделения активного пункта меню.
 	data["currentPath"] = c.Request.URL.Path
 
 	return data
 }
 
-// addPaginationData adds pagination data (page, pages, prevPage, nextPage) to the data map
-// It extracts Page and TotalPages fields from the page object using reflection
-// Arguments:
-// data is the template map to extend with pagination values and links.
-// page contains the pagination state used to calculate page links.
-// baseURL is the URL prefix used to build links for the current page of results.
-// entityName is the label used to describe the records in pagination links.
+// addPaginationData добавляет в карту данные пагинации (page, pages, prevPage, nextPage).
+// Извлекает поля Page и TotalPages объекта страницы с помощью рефлексии.
+// Параметры:
+// data — карта шаблона, дополняемая значениями пагинации и ссылками.
+// page содержит состояние пагинации для вычисления ссылок на страницы.
+// baseURL — префикс URL для построения ссылок на текущую страницу результатов.
+// entityName — название записей в ссылках пагинации.
 func addPaginationData(data gin.H, page interface{}, baseURL, entityName string) gin.H {
 	if data == nil {
 		data = gin.H{}
 	}
 
-	// Use reflection to access Page and TotalPages fields
+	// Использовать рефлексию для доступа к полям Page и TotalPages.
 	v := reflect.ValueOf(page)
 	if v.Kind() == reflect.Ptr {
 		v = v.Elem()
 	}
 
 	if v.Kind() != reflect.Struct {
-		// If not a struct, just add the page object
+		// Если значение не является структурой, просто добавить объект страницы.
 		data["page"] = page
 		return data
 	}
 
-	// Get Page field
+	// Получить поле Page.
 	pageField := v.FieldByName("Page")
 	totalPagesField := v.FieldByName("TotalPages")
 
 	if !pageField.IsValid() || !totalPagesField.IsValid() {
-		// If fields don't exist, just add the page object
+		// Если полей нет, просто добавить объект страницы.
 		data["page"] = page
 		return data
 	}
 
-	// Convert to int64
+	// Преобразовать в int64.
 	var pageNum, totalPages int64
 	if pageField.Kind() == reflect.Int64 {
 		pageNum = pageField.Int()
@@ -92,7 +92,7 @@ func addPaginationData(data gin.H, page interface{}, baseURL, entityName string)
 		totalPages = int64(totalPagesField.Int())
 	}
 
-	// Ensure page is at least 1
+	// Убедиться, что номер страницы не меньше 1.
 	if pageNum < 1 {
 		pageNum = 1
 	}
@@ -117,25 +117,25 @@ func addPaginationData(data gin.H, page interface{}, baseURL, entityName string)
 	return data
 }
 
-// Helper functions for flash messages using simple strings instead of maps
-// Arguments:
-// session is the user's session used to read or store flash messages.
-// message is the human-readable status text to store or display.
+// Вспомогательные функции flash-сообщений используют простые строки вместо карт.
+// Параметры:
+// session — сессия пользователя для чтения и сохранения flash-сообщений.
+// message — понятный пользователю текст состояния для сохранения или отображения.
 func addFlashSuccess(session sessions.Session, message string) {
 	session.AddFlash("success:" + message)
 }
 
-// addFlashError stores an error message for display after the next redirect.
-// Arguments:
-// session is the user's session used to read or store flash messages.
-// message is the human-readable status text to store or display.
+// addFlashError сохраняет сообщение об ошибке для показа после перенаправления.
+// Параметры:
+// session — сессия пользователя для чтения и сохранения flash-сообщений.
+// message — понятный пользователю текст состояния для сохранения или отображения.
 func addFlashError(session sessions.Session, message string) {
 	session.AddFlash("error:" + message)
 }
 
-// getFlashMessages reads and consumes success and error messages from the session.
-// Arguments:
-// session is the user's session used to read or store flash messages.
+// getFlashMessages читает и удаляет из сессии сообщения об успехе и ошибке.
+// Параметры:
+// session — сессия пользователя для чтения и сохранения flash-сообщений.
 func getFlashMessages(session sessions.Session) (successMsg, errorMsg string) {
 	flashes := session.Flashes()
 	for _, flash := range flashes {
@@ -150,39 +150,39 @@ func getFlashMessages(session sessions.Session) (successMsg, errorMsg string) {
 	return successMsg, errorMsg
 }
 
-// isUniqueConstraintError checks if the error is a unique constraint violation
-// Arguments:
-// err is the database error checked for a duplicate or unique-key violation.
+// isUniqueConstraintError проверяет, является ли ошибка нарушением ограничения уникальности.
+// Параметры:
+// err — ошибка базы данных, проверяемая на дубликат или нарушение уникального ключа.
 func isUniqueConstraintError(err error) bool {
 	if err == nil {
 		return false
 	}
 	errStr := strings.ToLower(err.Error())
-	// Check for PostgreSQL unique constraint violation
-	// PostgreSQL error code 23505 is "unique_violation"
+	// Проверить нарушение ограничения уникальности PostgreSQL.
+	// Код ошибки PostgreSQL 23505 означает "unique_violation".
 	return strings.Contains(errStr, "duplicate key") ||
 		strings.Contains(errStr, "unique constraint") ||
 		strings.Contains(errStr, "23505") ||
 		strings.Contains(errStr, "unique constraint failed")
 }
 
-// generatePageNumbers generates a slice of page numbers for pagination
-// Returns a slice where -1 represents ellipsis
-// Arguments:
-// currentPage is the page number currently being displayed.
-// totalPages is the total number of pages available for the current result set.
+// generatePageNumbers формирует список номеров страниц для пагинации.
+// Возвращает список, где -1 обозначает многоточие.
+// Параметры:
+// currentPage — номер отображаемой страницы.
+// totalPages — общее число страниц для текущей выборки.
 func generatePageNumbers(currentPage, totalPages int64) []interface{} {
 	var pages []interface{}
 	if totalPages <= 7 {
-		// Show all pages if 7 or fewer
+		// Показать все страницы, если их не больше семи.
 		for i := int64(1); i <= totalPages; i++ {
 			pages = append(pages, i)
 		}
 	} else {
-		// Show first page
+		// Показать первую страницу.
 		pages = append(pages, int64(1))
 
-		// Calculate start and end
+		// Вычислить начало и конец диапазона.
 		start := currentPage - 2
 		if start < 2 {
 			start = 2
@@ -192,30 +192,30 @@ func generatePageNumbers(currentPage, totalPages int64) []interface{} {
 			end = totalPages - 1
 		}
 
-		// Add ellipsis if needed
+		// При необходимости добавить многоточие.
 		if start > 2 {
 			pages = append(pages, int64(-1)) // -1 means ellipsis
 		}
 
-		// Add pages around current
+		// Добавить страницы вокруг текущей.
 		for i := start; i <= end; i++ {
 			pages = append(pages, i)
 		}
 
-		// Add ellipsis if needed
+		// При необходимости добавить многоточие.
 		if end < totalPages-1 {
 			pages = append(pages, int64(-1)) // -1 means ellipsis
 		}
 
-		// Show last page
+		// Показать последнюю страницу.
 		pages = append(pages, totalPages)
 	}
 	return pages
 }
 
-// saveSession persists session changes and logs any storage error.
-// Arguments:
-// session is the user's session used to read or store flash messages.
+// saveSession сохраняет изменения сессии и записывает ошибки хранилища в журнал.
+// Параметры:
+// session — сессия пользователя для чтения и сохранения flash-сообщений.
 func saveSession(session sessions.Session) {
 	if err := session.Save(); err != nil {
 		log.Printf("Error saving session: %v", err)

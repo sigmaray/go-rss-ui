@@ -1,4 +1,4 @@
-// This file tests that database migration files are embedded in the application.
+// Этот файл проверяет, что файлы миграций встроены в приложение.
 package database
 
 import (
@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestEmbedMigrations verifies migration SQL files are included in the embedded filesystem.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestEmbedMigrations проверяет, что SQL-файлы миграций включены во встроенную файловую систему.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestEmbedMigrations(t *testing.T) {
 	entries, err := embedMigrations.ReadDir(migrationsDir)
 	require.NoError(t, err)

@@ -1,4 +1,4 @@
-# Development stack with PostgreSQL, Redis, and a live Go source mount.
+# Конфигурация разработки с PostgreSQL, Redis и подключённым каталогом исходников Go.
 
 services:
   postgres:

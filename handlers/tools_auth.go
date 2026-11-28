@@ -1,4 +1,4 @@
-// This file implements Cypress-only endpoints for seeding users and creating a test session.
+// Этот файл реализует конечные точки создания тестовых пользователей и сессии, доступные только в Cypress.
 package handlers
 
 import (
@@ -10,7 +10,7 @@ import (
 	"go-rss-ui/services"
 )
 
-// SeedUsers creates the default test account in Cypress mode.
+// SeedUsers создаёт тестовую учётную запись по умолчанию в режиме Cypress.
 func SeedUsers(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -35,7 +35,7 @@ func SeedUsers(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
-// SeedUsersAndLogin creates the default test account and starts its session.
+// SeedUsersAndLogin создаёт тестовую учётную запись по умолчанию и начинает сессию.
 func SeedUsersAndLogin(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return

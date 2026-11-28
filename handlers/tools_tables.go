@@ -1,4 +1,4 @@
-// This file implements Cypress-only endpoints for clearing application tables.
+// Этот файл реализует конечные точки очистки таблиц приложения, доступные только в Cypress.
 package handlers
 
 import (
@@ -10,7 +10,7 @@ import (
 	"go-rss-ui/services"
 )
 
-// ClearAllTables removes all application data in Cypress test mode.
+// ClearAllTables удаляет данные приложения в режиме тестирования Cypress.
 func ClearAllTables(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -29,7 +29,7 @@ func ClearAllTables(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
-// ClearTable removes records from one supported table in Cypress test mode.
+// ClearTable удаляет записи из одной поддерживаемой таблицы в режиме Cypress.
 func ClearTable(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return

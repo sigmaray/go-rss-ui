@@ -1,5 +1,5 @@
-# App only; connects to PostgreSQL and Redis on the external Docker network `infra`.
-# Requires the shared infrastructure to be running and GO_RSS_UI_* values in .env.
+# Только приложение; подключается к PostgreSQL и Redis во внешней сети Docker `infra`.
+# Требуются запущенная общая инфраструктура и значения GO_RSS_UI_* в .env.
 
 services:
   app:

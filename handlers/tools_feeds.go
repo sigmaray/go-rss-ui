@@ -1,4 +1,4 @@
-// This file implements Cypress-only endpoints for changing the active state of feeds.
+// Этот файл реализует конечные точки изменения активности лент, доступные только в Cypress.
 package handlers
 
 import (
@@ -10,18 +10,18 @@ import (
 	"go-rss-ui/services"
 )
 
-// DisableAllFeeds marks every feed inactive in Cypress test mode.
+// DisableAllFeeds отключает все ленты в режиме Cypress.
 func DisableAllFeeds(c *gin.Context) {
 	setAllFeedsActive(c, false)
 }
 
-// EnableAllFeeds marks every feed active in Cypress test mode.
+// EnableAllFeeds включает все ленты в режиме Cypress.
 func EnableAllFeeds(c *gin.Context) {
 	setAllFeedsActive(c, true)
 }
 
-// setAllFeedsActive updates the active state of every feed for a test request.
-// active is the state to apply: true enables feeds and false disables them.
+// setAllFeedsActive меняет активность всех лент для тестового запроса.
+// active — устанавливаемое состояние: true включает ленты, false отключает их.
 func setAllFeedsActive(c *gin.Context, active bool) {
 	if !requireCypressMode(c) {
 		return

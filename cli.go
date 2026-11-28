@@ -1,4 +1,4 @@
-// This file dispatches command-line operations and prints application startup and help information.
+// Этот файл распределяет команды CLI и выводит справку и сведения о запуске приложения.
 package main
 
 import (
@@ -10,7 +10,7 @@ import (
 	"go-rss-ui/config"
 )
 
-// runCLICommand dispatches a recognized command-line operation and reports whether it ran.
+// runCLICommand запускает распознанную команду CLI и сообщает, была ли она выполнена.
 func runCLICommand() bool {
 	if len(os.Args) <= 1 {
 		showHelp()
@@ -67,7 +67,7 @@ func runCLICommand() bool {
 	return true
 }
 
-// showHelp prints usage information and the available command groups.
+// showHelp выводит инструкции по использованию и доступные группы команд.
 func showHelp() {
 	fmt.Println("Go RSS UI Application")
 	fmt.Println()
@@ -79,7 +79,7 @@ func showHelp() {
 	printAvailableCommands()
 }
 
-// showStartupInfo prints the server address and key runtime settings.
+// showStartupInfo выводит адрес сервера и основные параметры запуска.
 func showStartupInfo() {
 	port := config.GetServerPort()
 	fmt.Println("=" + strings.Repeat("=", 70) + "=")
@@ -93,7 +93,7 @@ func showStartupInfo() {
 	fmt.Println()
 }
 
-// printAvailableCommands lists the commands supported by the application.
+// printAvailableCommands выводит список команд приложения.
 func printAvailableCommands() {
 	fmt.Println("  automigrate       - Create tables in database using AutoMigrate")
 	fmt.Println("  db-create         - Create the application database")

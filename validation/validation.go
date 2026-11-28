@@ -1,4 +1,4 @@
-// This file defines request validation rules and sanitizes HTML imported from feeds.
+// Этот файл задаёт правила проверки запросов и очищает HTML, полученный из лент.
 package validation
 
 import (
@@ -17,11 +17,11 @@ var (
 	htmlSanitizer *bluemonday.Policy
 )
 
-// init registers the custom username and URL validation rules.
+// init регистрирует пользовательские правила проверки имени и URL.
 func init() {
 	validate = validator.New()
 
-	// Register custom validators
+	// Зарегистрировать пользовательские валидаторы.
 	if err := validate.RegisterValidation("username", validateUsername); err != nil {
 		panic(fmt.Sprintf("Failed to register username validator: %v", err))
 	}
@@ -30,65 +30,65 @@ func init() {
 		panic(fmt.Sprintf("Failed to register http_url validator: %v", err))
 	}
 
-	// Initialize HTML sanitizer with UGC (User Generated Content) policy
-	// This policy allows safe HTML tags while removing dangerous ones
+	// Инициализировать очиститель HTML с политикой UGC (пользовательский контент).
+	// Эта политика сохраняет безопасные HTML-теги и удаляет опасные.
 	htmlSanitizer = bluemonday.UGCPolicy()
 }
 
-// UserInput represents user input for creation/editing
-// UserInput contains fields shared by user creation and update requests.
+// UserInput содержит данные пользователя для создания или изменения.
+// UserInput содержит общие поля запросов создания и обновления пользователя.
 type UserInput struct {
 	Username string `validate:"required,username,min=3,max=50" json:"username"`
 	// Password string `validate:"required,password_strength,min=8,max=128" json:"password"`
 	Password string `validate:"required,min=8,max=128" json:"password"`
 }
 
-// UserInputCreate represents user input for creation with password confirmation.
-// UserInputCreate contains and validates fields required to create a user.
+// UserInputCreate содержит данные создания пользователя с подтверждением пароля.
+// UserInputCreate содержит и проверяет обязательные поля для создания пользователя.
 type UserInputCreate struct {
 	Username        string `validate:"required,username,min=3,max=50" json:"username"`
 	Password        string `validate:"required,min=8,max=128" json:"password"`
 	PasswordConfirm string `validate:"required,eqfield=Password" json:"password_confirm"`
 }
 
-// UserInputUpdate represents user input for editing (password optional)
-// UserInputUpdate contains optional fields that may be changed on a user.
+// UserInputUpdate содержит данные изменения пользователя (пароль необязателен).
+// UserInputUpdate содержит необязательные поля пользователя, которые можно изменить.
 type UserInputUpdate struct {
 	Username string `validate:"required,username,min=3,max=50" json:"username"`
 	// Password string `validate:"omitempty,password_strength,min=8,max=128" json:"password"`
 	Password string `validate:"omitempty,min=8,max=128" json:"password"`
 }
 
-// FeedInput represents feed input for creation
-// FeedInput contains and validates fields used to create or update a feed.
+// FeedInput содержит входные данные для создания ленты.
+// FeedInput содержит и проверяет поля для создания или изменения ленты.
 type FeedInput struct {
 	URL string `validate:"required,http_url" json:"url"`
 }
 
-// validateUsername is a custom validator for username
-// Rules: alphanumeric, underscore, hyphen; must start with letter or number
-// validateUsername checks that a username uses the supported characters and length.
-// Arguments:
-// fl provides the field value and validation context for the custom rule.
+// validateUsername — пользовательский валидатор имени пользователя.
+// Правила: латинские буквы, цифры, подчёркивание и дефис; первый символ — буква или цифра.
+// validateUsername проверяет допустимые символы и длину имени пользователя.
+// Параметры:
+// fl содержит значение поля и контекст проверки для пользовательского правила.
 func validateUsername(fl validator.FieldLevel) bool {
 	username := fl.Field().String()
 	if username == "" {
 		return false
 	}
 
-	// Check if starts with letter or number
+	// Проверить, начинается ли значение с буквы или цифры.
 	firstChar := rune(username[0])
 	if !unicode.IsLetter(firstChar) && !unicode.IsNumber(firstChar) {
 		return false
 	}
 
-	// Check if contains only allowed characters
+	// Проверить, содержит ли значение только допустимые символы.
 	usernameRegex := regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
 	return usernameRegex.MatchString(username)
 }
 
-// // validatePasswordStrength is a custom validator for password
-// // Rules: must contain at least one letter and one number
+// // validatePasswordStrength — пользовательский валидатор пароля.
+// // Правило: пароль должен содержать хотя бы одну букву и одну цифру.
 // func validatePasswordStrength(fl validator.FieldLevel) bool {
 // 	password := fl.Field().String()
 // 	if password == "" {
@@ -110,11 +110,11 @@ func validateUsername(fl validator.FieldLevel) bool {
 // 	return hasLetter && hasNumber
 // }
 
-// validateHTTPURL is a custom validator for URL
-// Rules: must be valid URL with http or https protocol
-// validateHTTPURL accepts only well-formed HTTP and HTTPS URLs.
-// Arguments:
-// fl provides the field value and validation context for the custom rule.
+// validateHTTPURL — пользовательский валидатор URL.
+// Правило: URL должен быть корректным и использовать протокол http или https.
+// validateHTTPURL принимает только корректные URL с HTTP или HTTPS.
+// Параметры:
+// fl содержит значение поля и контекст проверки для пользовательского правила.
 func validateHTTPURL(fl validator.FieldLevel) bool {
 	urlString := strings.TrimSpace(fl.Field().String())
 	if urlString == "" {
@@ -126,12 +126,12 @@ func validateHTTPURL(fl validator.FieldLevel) bool {
 		return false
 	}
 
-	// Check if scheme is http or https
+	// Проверить, что схема — http или https.
 	if parsedURL.Scheme != "http" && parsedURL.Scheme != "https" {
 		return false
 	}
 
-	// Check if host is present
+	// Проверить наличие хоста.
 	if parsedURL.Host == "" {
 		return false
 	}
@@ -139,17 +139,17 @@ func validateHTTPURL(fl validator.FieldLevel) bool {
 	return true
 }
 
-// ValidateStruct validates a struct using validator/v10
-// ValidateStruct validates a request value using the registered validation rules.
-// Arguments:
-// s is the value to validate against the registered struct rules.
+// ValidateStruct проверяет структуру с помощью validator/v10.
+// ValidateStruct проверяет значение запроса зарегистрированными правилами.
+// Параметры:
+// s — значение для проверки по зарегистрированным правилам структуры.
 func ValidateStruct(s interface{}) error {
 	return validate.Struct(s)
 }
 
-// FormatValidationErrors converts validation failures into a readable message.
-// Arguments:
-// err is the validation error whose field failures are converted to readable text.
+// FormatValidationErrors преобразует ошибки валидации в понятное сообщение.
+// Параметры:
+// err — ошибка валидации, нарушения по полям которой преобразуются в понятный текст.
 func FormatValidationErrors(err error) string {
 	if err == nil {
 		return ""
@@ -182,7 +182,7 @@ func FormatValidationErrors(err error) string {
 		case "http_url":
 			message = fmt.Sprintf("%s must be a valid URL with http or https protocol", field)
 		case "omitempty":
-			// Skip if field is empty (for optional fields)
+			// Пропустить поле, если оно пустое (для необязательных полей).
 			continue
 		default:
 			message = fmt.Sprintf("%s is invalid", field)
@@ -193,22 +193,22 @@ func FormatValidationErrors(err error) string {
 	return strings.Join(messages, "; ")
 }
 
-// SanitizeHTML sanitizes HTML content using bluemonday library
-// Uses UGC (User Generated Content) policy which allows safe HTML tags
-// while removing dangerous ones like script, iframe, object, embed, etc.
-// SanitizeHTML removes unsafe markup while preserving allowed feed content.
-// Arguments:
-// html contains the markup to sanitize before it is displayed.
+// SanitizeHTML очищает HTML-содержимое с помощью библиотеки bluemonday.
+// Используется политика UGC (пользовательский контент), сохраняющая безопасные HTML-теги
+// и удаляющая опасные элементы: script, iframe, object, embed и другие.
+// SanitizeHTML удаляет небезопасную разметку, сохраняя разрешённое содержимое ленты.
+// Параметры:
+// html содержит разметку, которую нужно очистить перед отображением.
 func SanitizeHTML(html string) string {
 	if html == "" {
 		return ""
 	}
 
-	// Use bluemonday UGCPolicy to sanitize HTML
-	// This policy:
-	// - Removes script, style, iframe, object, embed tags
-	// - Removes event handlers (onclick, onerror, etc.)
-	// - Removes javascript: protocol in href/src
-	// - Allows safe HTML tags like p, div, a, img, etc.
+	// Использовать bluemonday UGCPolicy для очистки HTML.
+	// Эта политика:
+	// - Удаляет теги script, style, iframe, object и embed.
+	// - Удаляет обработчики событий (onclick, onerror и другие).
+	// - Удаляет протокол javascript: из href/src.
+	// - Разрешает безопасные HTML-теги, например p, div, a и img.
 	return htmlSanitizer.Sanitize(html)
 }

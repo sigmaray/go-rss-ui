@@ -1,4 +1,4 @@
-// This file handles admin pages and actions for listing, creating, editing, and deleting users.
+// Этот файл обрабатывает страницы администратора и операции со списком, созданием, изменением и удалением пользователей.
 package handlers
 
 import (
@@ -12,12 +12,12 @@ import (
 	"go-rss-ui/validation"
 )
 
-// AdminIndex redirects administrators to the user management page.
+// AdminIndex перенаправляет администратора на страницу управления пользователями.
 func AdminIndex(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/users")
 }
 
-// UsersIndex renders the paginated user management page.
+// UsersIndex отображает страницу управления пользователями с пагинацией.
 func UsersIndex(c *gin.Context) {
 	var users []models.User
 	model := database.DB.Model(&models.User{}).Order("created_at DESC")
@@ -30,7 +30,7 @@ func UsersIndex(c *gin.Context) {
 
 	data = addPaginationData(data, page, "/admin/users", "users")
 
-	// Check for error in query parameter (for backward compatibility)
+	// Проверить параметр ошибки запроса для обратной совместимости.
 	if queryError := c.Query("error"); queryError != "" {
 		if _, exists := c.Get("error"); !exists {
 			data["error"] = queryError
@@ -41,7 +41,7 @@ func UsersIndex(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/index.html", data)
 }
 
-// ShowCreateUserForm renders the form for creating a user.
+// ShowCreateUserForm отображает форму создания пользователя.
 func ShowCreateUserForm(c *gin.Context) {
 	data := getTemplateData(c, gin.H{
 		"title": "Create New User",
@@ -49,7 +49,7 @@ func ShowCreateUserForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/create.html", data)
 }
 
-// ShowUser renders the details page for one user.
+// ShowUser отображает страницу сведений об одном пользователе.
 func ShowUser(c *gin.Context) {
 	var user models.User
 	if err := database.DB.First(&user, c.Param("id")).Error; err != nil {
@@ -64,7 +64,7 @@ func ShowUser(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/show.html", data)
 }
 
-// ShowEditUserForm renders the edit form for one user.
+// ShowEditUserForm отображает форму изменения пользователя.
 func ShowEditUserForm(c *gin.Context) {
 	id := c.Param("id")
 
@@ -81,15 +81,15 @@ func ShowEditUserForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/edit.html", data)
 }
 
-// CreateUser validates and stores a new user account.
+// CreateUser проверяет данные и сохраняет новую учётную запись.
 func CreateUser(c *gin.Context) {
-	// Create input struct from form data
+	// Создать структуру входных данных из формы.
 	input := validation.UserInput{
 		Username: c.PostForm("username"),
 		Password: c.PostForm("password"),
 	}
 
-	// Validate input using validator/v10
+	// Проверить входные данные с помощью validator/v10.
 	if err := validation.ValidateStruct(input); err != nil {
 		data := getTemplateData(c, gin.H{
 			"title": "Create New User",
@@ -99,10 +99,10 @@ func CreateUser(c *gin.Context) {
 		return
 	}
 
-	// Check if username already exists
+	// Проверить, существует ли имя пользователя.
 	var existingUser models.User
 	if err := database.DB.Where("username = ?", input.Username).First(&existingUser).Error; err == nil {
-		// User with this username already exists
+		// Пользователь с таким именем уже существует.
 		data := getTemplateData(c, gin.H{
 			"title": "Create New User",
 			"error": "Username already exists",
@@ -113,7 +113,7 @@ func CreateUser(c *gin.Context) {
 
 	user := models.User{Username: input.Username, Password: input.Password}
 	if err := database.DB.Create(&user).Error; err != nil {
-		// Check if error is due to unique constraint violation
+		// Проверить, вызвана ли ошибка нарушением ограничения уникальности.
 		if isUniqueConstraintError(err) {
 			data := getTemplateData(c, gin.H{
 				"title": "Create New User",
@@ -138,7 +138,7 @@ func CreateUser(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/users")
 }
 
-// EditUser validates and saves changes to an existing user.
+// EditUser проверяет и сохраняет изменения существующего пользователя.
 func EditUser(c *gin.Context) {
 	id := c.Param("id")
 	username := c.PostForm("username")
@@ -155,19 +155,19 @@ func EditUser(c *gin.Context) {
 		return
 	}
 
-	// Use current username if not provided, otherwise use new one
+	// Если новое имя не указано, использовать текущее.
 	usernameToValidate := username
 	if usernameToValidate == "" {
 		usernameToValidate = user.Username
 	}
 
-	// Create input struct for validation
+	// Создать структуру входных данных для проверки.
 	input := validation.UserInputUpdate{
 		Username: usernameToValidate,
 		Password: password,
 	}
 
-	// Validate input using validator/v10
+	// Проверить входные данные с помощью validator/v10.
 	if err := validation.ValidateStruct(input); err != nil {
 		data := getTemplateData(c, gin.H{
 			"title": "Edit User",
@@ -179,7 +179,7 @@ func EditUser(c *gin.Context) {
 	}
 
 	if username != "" {
-		// Check if new username is already taken by another user
+		// Проверить, не занято ли новое имя другим пользователем.
 		var existingUser models.User
 		if err := database.DB.Where("username = ? AND id != ?", username, id).First(&existingUser).Error; err == nil {
 			data := getTemplateData(c, gin.H{
@@ -197,7 +197,7 @@ func EditUser(c *gin.Context) {
 	}
 
 	if err := database.DB.Save(&user).Error; err != nil {
-		// Check if error is due to unique constraint violation
+		// Проверить, вызвана ли ошибка нарушением ограничения уникальности.
 		if isUniqueConstraintError(err) {
 			data := getTemplateData(c, gin.H{
 				"title": "Edit User",
@@ -219,7 +219,7 @@ func EditUser(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/users")
 }
 
-// DeleteUser removes the selected user account.
+// DeleteUser удаляет выбранную учётную запись пользователя.
 func DeleteUser(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)

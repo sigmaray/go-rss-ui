@@ -1,20 +1,20 @@
 // ***********************************************************
-// This example support/e2e.js is processed and
-// loaded automatically before your test files.
+// Этот пример support/e2e.js обрабатывается и
+// автоматически загружается перед файлами тестов.
 //
-// This is a great place to put global configuration and
-// behavior that modifies Cypress.
+// Здесь удобно размещать глобальные настройки и
+// поведение, изменяющее Cypress.
 //
-// You can change the location of this file or turn off
-// automatically serving support files with the
+// Можно изменить расположение этого файла или отключить
+// автоматическую загрузку файлов поддержки с помощью параметра
 // 'supportFile' configuration option.
 //
-// You can read more here:
+// Дополнительная информация:
 // https://on.cypress.io/configuration
 // ***********************************************************
 
-// Import commands.js using ES2015 syntax:
+// Подключить commands.js с синтаксисом ES2015:
 import './commands'
 
-// Alternatively you can use CommonJS syntax:
+// Также можно использовать синтаксис CommonJS:
 // require('./commands')

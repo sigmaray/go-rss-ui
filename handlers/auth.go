@@ -1,4 +1,4 @@
-// This file handles web login, logout, and session authentication requests.
+// Этот файл обрабатывает вход и выход из веб-приложения и авторизацию сессии.
 package handlers
 
 import (
@@ -11,14 +11,14 @@ import (
 	"go-rss-ui/models"
 )
 
-// ShowLogin renders the sign-in form.
+// ShowLogin отображает форму входа.
 func ShowLogin(c *gin.Context) {
 	c.HTML(http.StatusOK, "login.html", getTemplateData(c, gin.H{
 		"title": "Login",
 	}))
 }
 
-// Login validates credentials and starts an authenticated session.
+// Login проверяет учётные данные и начинает авторизованную сессию.
 func Login(c *gin.Context) {
 	username := c.PostForm("username")
 	password := c.PostForm("password")
@@ -52,7 +52,7 @@ func Login(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/users")
 }
 
-// Logout clears the current session and redirects to the home page.
+// Logout завершает текущую сессию и перенаправляет на главную страницу.
 func Logout(c *gin.Context) {
 	session := sessions.Default(c)
 	session.Clear()

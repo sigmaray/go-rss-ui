@@ -1,4 +1,4 @@
-// This file tests user model password hashing and password verification behavior.
+// Этот файл проверяет хеширование паролей модели пользователя и проверку паролей.
 package models_test
 
 import (
@@ -10,9 +10,9 @@ import (
 	"gorm.io/gorm"
 )
 
-// setupTestDB creates an isolated in-memory database for model tests.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// setupTestDB создаёт отдельную базу данных в памяти для тестов моделей.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func setupTestDB(t *testing.T) *gorm.DB {
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
 	if err != nil {
@@ -27,9 +27,9 @@ func setupTestDB(t *testing.T) *gorm.DB {
 	return db
 }
 
-// TestUser_CheckPassword verifies password hashes accept only the matching password.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestUser_CheckPassword проверяет, что хеш пароля принимает только соответствующий пароль.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestUser_CheckPassword(t *testing.T) {
 	tests := []struct {
 		name           string
@@ -87,9 +87,9 @@ func TestUser_CheckPassword(t *testing.T) {
 	}
 }
 
-// TestUser_BeforeSave verifies new user passwords are hashed before storage.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestUser_BeforeSave проверяет, что пароль нового пользователя хешируется перед сохранением.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestUser_BeforeSave(t *testing.T) {
 	tests := []struct {
 		name            string
@@ -151,9 +151,9 @@ func TestUser_BeforeSave(t *testing.T) {
 	}
 }
 
-// TestUser_BeforeSave_UpdatePassword verifies changed passwords are rehashed.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestUser_BeforeSave_UpdatePassword проверяет, что изменённый пароль хешируется заново.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestUser_BeforeSave_UpdatePassword(t *testing.T) {
 	db := setupTestDB(t)
 
@@ -177,9 +177,9 @@ func TestUser_BeforeSave_UpdatePassword(t *testing.T) {
 	assert.False(t, updatedUser.CheckPassword("oldpassword"), "Old password should not work")
 }
 
-// TestUser_BeforeSave_UpdateWithoutPassword verifies an empty password is not rehashed.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestUser_BeforeSave_UpdateWithoutPassword проверяет, что пустой пароль не хешируется повторно.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestUser_BeforeSave_UpdateWithoutPassword(t *testing.T) {
 	db := setupTestDB(t)
 

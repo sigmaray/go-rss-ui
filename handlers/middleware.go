@@ -1,4 +1,4 @@
-// This file defines web middleware for authentication and shared template context.
+// Этот файл определяет middleware авторизации веб-приложения и общий контекст шаблонов.
 package handlers
 
 import (
@@ -13,7 +13,7 @@ import (
 	"go-rss-ui/models"
 )
 
-// AuthRequired redirects unauthenticated requests to the login page.
+// AuthRequired перенаправляет неавторизованные запросы на страницу входа.
 func AuthRequired() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		session := sessions.Default(c)
@@ -25,11 +25,11 @@ func AuthRequired() gin.HandlerFunc {
 			return
 		}
 
-		// Check if user exists in database
+		// Проверить, существует ли пользователь в базе данных.
 		var user models.User
 		userIDUint, ok := userID.(uint)
 		if !ok {
-			// Try to convert from float64 (JSON numbers are often float64)
+			// Попытаться преобразовать из float64 (числа JSON часто имеют этот тип).
 			if userIDFloat, ok := userID.(float64); ok {
 				userIDUint = uint(userIDFloat)
 			} else {
@@ -56,15 +56,15 @@ func AuthRequired() gin.HandlerFunc {
 	}
 }
 
-// AddAuthInfo adds authentication info, flash messages, and CYPRESS mode to context for all requests
+// AddAuthInfo добавляет в контекст всех запросов сведения об авторизации, flash-сообщения и режим CYPRESS.
 func AddAuthInfo() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		session := sessions.Default(c)
 
-		// Handle authentication
+		// Обработать авторизацию.
 		userID := session.Get("user")
 		if userID != nil {
-			// Convert user ID to uint
+			// Преобразовать идентификатор пользователя в uint.
 			var userIDUint uint
 			if id, ok := userID.(uint); ok {
 				userIDUint = id
@@ -75,7 +75,7 @@ func AddAuthInfo() gin.HandlerFunc {
 			}
 
 			if userIDUint > 0 {
-				// Load user from database to get username
+				// Загрузить пользователя из базы данных, чтобы получить имя.
 				var user models.User
 				if err := database.DB.First(&user, userIDUint).Error; err == nil {
 					c.Set("isAuthenticated", true)
@@ -89,7 +89,7 @@ func AddAuthInfo() gin.HandlerFunc {
 			c.Set("isAuthenticated", false)
 		}
 
-		// Get flash messages and add to context
+		// Получить flash-сообщения и добавить в контекст.
 		successMsg, errorMsg := getFlashMessages(session)
 		if successMsg != "" {
 			c.Set("success", successMsg)
@@ -97,12 +97,12 @@ func AddAuthInfo() gin.HandlerFunc {
 		if errorMsg != "" {
 			c.Set("error", errorMsg)
 		}
-		// Save session after reading flash messages
+		// Сохранить сессию после чтения flash-сообщений.
 		if err := session.Save(); err != nil {
 			log.Printf("Error saving session in AddAuthInfo: %v", err)
 		}
 
-		// Add CYPRESS mode info
+		// Добавить сведения о режиме CYPRESS.
 		c.Set("isCypressMode", config.IsCypressMode())
 
 		c.Next()

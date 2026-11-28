@@ -1,15 +1,15 @@
 // ***********************************************
-// This example commands.js shows you how to
-// create various custom commands and overwrite
-// existing commands.
+// В примере commands.js показано, как
+// создавать пользовательские команды и переопределять
+// существующие команды.
 //
-// For more comprehensive examples of custom
-// commands please read more here:
+// Более подробные примеры пользовательских
+// команд доступны здесь:
 // https://on.cypress.io/custom-commands
 // ***********************************************
 
 
-// Seed default users (admin) via test tools endpoint
+// Создать пользователя admin через конечную точку тестовых инструментов.
 Cypress.Commands.add('seedUsers', () => {
   cy.request({
     method: 'POST',
@@ -21,7 +21,7 @@ Cypress.Commands.add('seedUsers', () => {
   })
 })
 
-// Clear all tables via test tools endpoint
+// Очистить все таблицы через конечную точку тестовых инструментов.
 Cypress.Commands.add('clearAllTables', () => {
   cy.request({
     method: 'POST',
@@ -48,7 +48,7 @@ Cypress.Commands.add('clearTable', (tableName) => {
   })
 })
 
-// Log in with cy.session — caches session within the current spec file only
+// Вход через cy.session: сессия кэшируется только в текущем файле тестов.
 Cypress.Commands.add('loginWithSession', (username = 'admin', password = 'password') => {
   cy.session([Cypress.spec.relative, username, password], () => {
     cy.visit('/login')
@@ -72,7 +72,7 @@ Cypress.Commands.add('loginWithSession', (username = 'admin', password = 'passwo
   cy.url().should('include', '/admin')
 })
 
-// Custom command to login
+// Пользовательская команда для входа.
 Cypress.Commands.add('login', (username = 'admin', password = 'password') => {
   cy.visit('/login')
   cy.get('input[name="username"]').type(username)
@@ -81,28 +81,28 @@ Cypress.Commands.add('login', (username = 'admin', password = 'password') => {
   cy.url().should('include', '/admin/users')
 })
 
-// Custom command to logout
+// Пользовательская команда для выхода.
 Cypress.Commands.add('logout', () => {
   cy.get('form[action="/logout"] button[type="submit"]').click()
   cy.url().should('eq', Cypress.config('baseUrl') + '/')
 })
 
-// Custom command to check if user is logged in
+// Пользовательская команда для проверки входа пользователя.
 Cypress.Commands.add('shouldBeLoggedIn', () => {
   cy.url().should('include', '/admin')
 })
 
-// Custom command to check if user is logged out
+// Пользовательская команда для проверки выхода пользователя.
 Cypress.Commands.add('shouldBeLoggedOut', () => {
   cy.url().should('eq', Cypress.config('baseUrl') + '/')
 })
 
-// Auto-accept or reject window.confirm dialogs (uses Cypress window:confirm event)
+// Автоматически подтверждать или отклонять window.confirm (событие Cypress window:confirm).
 Cypress.Commands.add('stubConfirm', (accept = true) => {
   cy.on('window:confirm', () => accept)
 })
 
-// --- REST API commands ---
+// --- Команды REST API ---
 
 Cypress.Commands.add('apiLogin', (username = 'admin', password = 'password') => {
   return cy.request({

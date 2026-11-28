@@ -1,4 +1,4 @@
-// This file loads application configuration from environment variables and provides typed settings.
+// Этот файл загружает настройки приложения из переменных окружения и предоставляет типизированные параметры.
 package config
 
 import (
@@ -14,23 +14,23 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-// Load loads environment variables from .env file
+// Load загружает переменные окружения из файла .env.
 func Load() {
-	// Try to load .env file, but don't fail if it doesn't exist
+	// Попытаться загрузить файл .env; отсутствие файла не считается ошибкой.
 	err := godotenv.Load()
 	if err != nil {
 		log.Printf("Warning: .env file not found, using environment variables or defaults")
 	}
 }
 
-// GetDSN constructs a PostgreSQL DSN string from environment variables
+// GetDSN формирует строку DSN PostgreSQL из переменных окружения.
 func GetDSN() string {
-	// First, check if GO_RSS_UI_DATABASE_URL is set (takes precedence)
+	// Сначала проверить, задан ли GO_RSS_UI_DATABASE_URL (он имеет приоритет).
 	if dsn := os.Getenv("GO_RSS_UI_DATABASE_URL"); dsn != "" {
 		return dsn
 	}
 
-	// Otherwise, construct DSN from individual parameters
+	// Иначе сформировать DSN из отдельных параметров.
 	host := GetEnvOrDefault("GO_RSS_UI_DB_HOST", "localhost")
 	user := GetEnvOrDefault("GO_RSS_UI_DB_USER", "postgres")
 	password := GetEnvOrDefault("GO_RSS_UI_DB_PASSWORD", "postgres")
@@ -43,7 +43,7 @@ func GetDSN() string {
 		host, user, password, dbname, port, sslmode, timezone)
 }
 
-// GetDBConfig returns individual database configuration parameters
+// GetDBConfig возвращает отдельные параметры настройки базы данных.
 func GetDBConfig() (host, user, password, dbname, port string) {
 	host = GetEnvOrDefault("GO_RSS_UI_DB_HOST", "localhost")
 	user = GetEnvOrDefault("GO_RSS_UI_DB_USER", "postgres")
@@ -53,10 +53,10 @@ func GetDBConfig() (host, user, password, dbname, port string) {
 	return
 }
 
-// GetEnvOrDefault returns the value of an environment variable or a default value
-// Arguments:
-// key is the environment variable or setting name to look up.
-// defaultValue is the fallback returned when the requested setting is unset or empty.
+// GetEnvOrDefault возвращает значение переменной окружения или значение по умолчанию.
+// Параметры:
+// key — имя переменной окружения или параметра для поиска.
+// defaultValue — резервное значение, возвращаемое, если параметр не задан или пуст.
 func GetEnvOrDefault(key, defaultValue string) string {
 	value := os.Getenv(key)
 	if value == "" {
@@ -65,10 +65,10 @@ func GetEnvOrDefault(key, defaultValue string) string {
 	return value
 }
 
-// getBoolEnv parses a boolean environment variable or returns its default.
-// Arguments:
-// key is the environment variable or setting name to look up.
-// defaultValue is the fallback returned when the requested setting is unset or empty.
+// getBoolEnv разбирает логическое значение переменной окружения или возвращает значение по умолчанию.
+// Параметры:
+// key — имя переменной окружения или параметра для поиска.
+// defaultValue — резервное значение, возвращаемое, если параметр не задан или пуст.
 func getBoolEnv(key string, defaultValue bool) bool {
 	value := os.Getenv(key)
 	if value == "" {
@@ -79,37 +79,37 @@ func getBoolEnv(key string, defaultValue bool) bool {
 	return value == "true" || value == "1" || value == "yes" || value == "on"
 }
 
-// GetBackgroundFetchEnabled returns whether background feed fetching is enabled
-// Returns true by default if the variable is not set or empty
+// GetBackgroundFetchEnabled сообщает, включена ли фоновая загрузка лент.
+// Если переменная не задана или пуста, возвращает true.
 func GetBackgroundFetchEnabled() bool {
 	return getBoolEnv("GO_RSS_UI_BACKGROUND_FETCH_ENABLED", true)
 }
 
-// IsCypressMode returns whether the application is running in Cypress mode
-// Returns true if GO_RSS_UI_CYPRESS environment variable is set to "true"
+// IsCypressMode сообщает, запущено ли приложение в режиме Cypress.
+// Возвращает true, если переменная GO_RSS_UI_CYPRESS равна "true".
 func IsCypressMode() bool {
 	return getBoolEnv("GO_RSS_UI_CYPRESS", false)
 }
 
-// GetRedisHost returns Redis host from environment variable
-// Returns "localhost" by default
+// GetRedisHost возвращает адрес Redis из переменной окружения.
+// По умолчанию возвращает "localhost".
 func GetRedisHost() string {
 	return GetEnvOrDefault("GO_RSS_UI_REDIS_HOST", "localhost")
 }
 
-// GetRedisPort returns Redis port from environment variable
-// Returns "6379" by default
+// GetRedisPort возвращает порт Redis из переменной окружения.
+// По умолчанию возвращает "6379".
 func GetRedisPort() string {
 	return GetEnvOrDefault("GO_RSS_UI_REDIS_PORT", "6379")
 }
 
-// GetRedisPassword returns Redis password from environment variable
-// Returns empty string by default
+// GetRedisPassword возвращает пароль Redis из переменной окружения.
+// По умолчанию возвращает пустую строку.
 func GetRedisPassword() string {
 	return os.Getenv("GO_RSS_UI_REDIS_PASSWORD")
 }
 
-// GetRedisOptions returns connection options from GO_RSS_UI_REDIS_URL or the individual settings.
+// GetRedisOptions возвращает параметры подключения из GO_RSS_UI_REDIS_URL или отдельных настроек.
 func GetRedisOptions() (*redis.Options, error) {
 	if redisURL := os.Getenv("GO_RSS_UI_REDIS_URL"); redisURL != "" {
 		return redis.ParseURL(redisURL)
@@ -120,19 +120,19 @@ func GetRedisOptions() (*redis.Options, error) {
 	}, nil
 }
 
-// GetRedisAddr returns Redis address in format "host:port"
+// GetRedisAddr возвращает адрес Redis в формате "host:port".
 func GetRedisAddr() string {
 	return fmt.Sprintf("%s:%s", GetRedisHost(), GetRedisPort())
 }
 
-// GetServerPort returns the server port from environment variable
-// Returns 8082 by default if the variable is not set or invalid
+// GetServerPort возвращает порт сервера из переменной окружения.
+// Возвращает 8082, если переменная не задана или некорректна.
 func GetServerPort() string {
 	value := os.Getenv("GO_RSS_UI_PORT")
 	if value == "" {
 		return "8082"
 	}
-	// Validate that it's a valid port number
+	// Проверить, что значение является допустимым номером порта.
 	port, err := strconv.Atoi(strings.TrimSpace(value))
 	if err != nil || port <= 0 || port > 65535 {
 		log.Printf("Warning: Invalid GO_RSS_UI_PORT value '%s', using default 8082", value)
@@ -141,15 +141,15 @@ func GetServerPort() string {
 	return value
 }
 
-// IsProduction returns true when the app is running in production mode.
+// IsProduction возвращает true, если приложение работает в production-режиме.
 func IsProduction() bool {
 	return strings.EqualFold(strings.TrimSpace(os.Getenv("GO_RSS_UI_ENV")), "production") ||
 		strings.EqualFold(strings.TrimSpace(os.Getenv("GIN_MODE")), "release")
 }
 
-// GetSessionSecret returns the configured session secret.
-// In production, GO_RSS_UI_SESSION_SECRET must be set and should be at least 32 characters long.
-// In non-production, a random ephemeral secret is generated when the variable is missing.
+// GetSessionSecret возвращает настроенный секрет сессии.
+// В production необходимо задать GO_RSS_UI_SESSION_SECRET длиной не менее 32 символов.
+// Вне production при отсутствии переменной создаётся случайный временный секрет.
 func GetSessionSecret() string {
 	secret := strings.TrimSpace(os.Getenv("GO_RSS_UI_SESSION_SECRET"))
 	if secret != "" {
@@ -172,8 +172,8 @@ func GetSessionSecret() string {
 	return base64.StdEncoding.EncodeToString(generatedSecret)
 }
 
-// GetSessionSecure returns whether secure cookies should be used.
-// Secure cookies are enabled automatically in production and can be overridden explicitly.
+// GetSessionSecure возвращает признак необходимости использовать защищённые cookie.
+// В production защищённые cookie включены автоматически; настройку можно переопределить явно.
 func GetSessionSecure() bool {
 	if os.Getenv("GO_RSS_UI_SESSION_SECURE") != "" {
 		return getBoolEnv("GO_RSS_UI_SESSION_SECURE", false)

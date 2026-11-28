@@ -1,4 +1,4 @@
-// This file handles admin pages and actions for viewing, fetching, and deleting feed items.
+// Этот файл обрабатывает страницы администратора и операции просмотра, загрузки и удаления записей лент.
 package handlers
 
 import (
@@ -15,12 +15,12 @@ import (
 	"go-rss-ui/validation"
 )
 
-// Item handlers
+// Обработчики записей.
 func ItemsIndex(c *gin.Context) {
 	var items []models.Item
 	model := database.DB.Model(&models.Item{}).Preload("Feed")
 
-	// Filter by feed if provided
+	// Отфильтровать по ленте, если она указана.
 	if feedID := c.Query("feed_id"); feedID != "" {
 		model = model.Where("feed_id = ?", feedID)
 	}
@@ -35,7 +35,7 @@ func ItemsIndex(c *gin.Context) {
 
 	data = addPaginationData(data, page, "/admin/items", "items")
 
-	// Check for error in query parameter (for backward compatibility)
+	// Проверить параметр ошибки запроса для обратной совместимости.
 	if queryError := c.Query("error"); queryError != "" {
 		if _, exists := c.Get("error"); !exists {
 			data["error"] = queryError
@@ -46,13 +46,13 @@ func ItemsIndex(c *gin.Context) {
 	c.HTML(http.StatusOK, "items/index.html", data)
 }
 
-// ShowItem renders the detail page for a single feed item.
+// ShowItem отображает страницу подробностей отдельной записи ленты.
 func ShowItem(c *gin.Context) {
 	id := c.Param("id")
 
 	var item models.Item
 	if err := database.DB.Preload("Feed").First(&item, id).Error; err != nil {
-		// Show 404 page instead of redirecting
+		// Показать страницу 404 вместо перенаправления.
 		data := getTemplateData(c, gin.H{
 			"title": "404 - Item Not Found",
 			"error": "Item not found",
@@ -61,11 +61,11 @@ func ShowItem(c *gin.Context) {
 		return
 	}
 
-	// Sanitize HTML content before displaying (defense in depth - already sanitized when saved)
+	// Очистить HTML перед отображением (дополнительная защита; данные уже очищаются при сохранении).
 	sanitizedDescription := validation.SanitizeHTML(item.Description)
 	sanitizedContent := validation.SanitizeHTML(item.Content)
 
-	// Convert Description and Content to template.HTML for safe HTML rendering
+	// Преобразовать Description и Content в template.HTML для безопасного отображения HTML.
 	itemData := gin.H{
 		"ID":          item.ID,
 		"FeedID":      item.FeedID,
@@ -87,7 +87,7 @@ func ShowItem(c *gin.Context) {
 	c.HTML(http.StatusOK, "items/show.html", data)
 }
 
-// DeleteAllItems removes all feed items from the database.
+// DeleteAllItems удаляет все записи лент из базы данных.
 func DeleteAllItems(c *gin.Context) {
 	session := sessions.Default(c)
 	result := database.DB.Delete(&models.Item{}, "1 = 1")
@@ -102,7 +102,7 @@ func DeleteAllItems(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/items")
 }
 
-// FetchFeedItems immediately fetches and updates items for one feed.
+// FetchFeedItems немедленно загружает и обновляет записи одной ленты.
 func FetchFeedItems(c *gin.Context) {
 	session := sessions.Default(c)
 	var feeds []models.Feed

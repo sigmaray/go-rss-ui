@@ -1,4 +1,4 @@
-// This file implements REST API endpoints for listing and managing user accounts.
+// Этот файл реализует конечные точки REST API для просмотра и управления учётными записями.
 package api
 
 import (
@@ -11,12 +11,12 @@ import (
 	"go-rss-ui/validation"
 )
 
-// ListUsers godoc
-// @Summary      List users
-// @Description  Returns paginated list of users
+// ListUsers: документация Godoc.
+// @Summary      Список пользователей
+// @Description  Возвращает список пользователей с пагинацией
 // @Tags         users
 // @Produce      json
-// @Param        page  query     int  false  "Page number"  default(1)
+// @Param        page  query     int  false  "Номер страницы"  default(1)
 // @Success      200   {object}  PaginatedUsersResponse
 // @Failure      401   {object}  ErrorResponse
 // @Security     CookieAuth
@@ -39,12 +39,12 @@ func ListUsers(c *gin.Context) {
 	})
 }
 
-// GetUser godoc
-// @Summary      Get user
-// @Description  Returns a single user by ID
+// GetUser: документация Godoc.
+// @Summary      Получить пользователя
+// @Description  Возвращает пользователя по идентификатору
 // @Tags         users
 // @Produce      json
-// @Param        id   path      int  true  "User ID"
+// @Param        id   path      int  true  "Идентификатор пользователя"
 // @Success      200  {object}  UserResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse
@@ -66,13 +66,13 @@ func GetUser(c *gin.Context) {
 	c.JSON(http.StatusOK, toUserResponse(user))
 }
 
-// CreateUser godoc
-// @Summary      Create user
-// @Description  Create a new user
+// CreateUser: документация Godoc.
+// @Summary      Создать пользователя
+// @Description  Создать пользователя
 // @Tags         users
 // @Accept       json
 // @Produce      json
-// @Param        user  body      validation.UserInput  true  "User data"
+// @Param        user  body      validation.UserInput  true  "Данные пользователя"
 // @Success      201   {object}  UserResponse
 // @Failure      400   {object}  ErrorResponse
 // @Failure      401   {object}  ErrorResponse
@@ -95,14 +95,14 @@ func CreateUser(c *gin.Context) {
 	c.JSON(http.StatusCreated, toUserResponse(user))
 }
 
-// UpdateUser godoc
-// @Summary      Update user
-// @Description  Update an existing user
+// UpdateUser: документация Godoc.
+// @Summary      Обновить пользователя
+// @Description  Обновить существующего пользователя
 // @Tags         users
 // @Accept       json
 // @Produce      json
-// @Param        id    path      int                       true  "User ID"
-// @Param        user  body      validation.UserInputUpdate  true  "User data"
+// @Param        id    path      int                       true  "Идентификатор пользователя"
+// @Param        user  body      validation.UserInputUpdate  true  "Данные пользователя"
 // @Success      200   {object}  UserResponse
 // @Failure      400   {object}  ErrorResponse
 // @Failure      401   {object}  ErrorResponse
@@ -159,12 +159,12 @@ func UpdateUser(c *gin.Context) {
 	c.JSON(http.StatusOK, toUserResponse(user))
 }
 
-// DeleteUser godoc
-// @Summary      Delete user
-// @Description  Permanently delete a user
+// DeleteUser: документация Godoc.
+// @Summary      Удалить пользователя
+// @Description  Безвозвратно удалить пользователя
 // @Tags         users
 // @Produce      json
-// @Param        id   path      int  true  "User ID"
+// @Param        id   path      int  true  "Идентификатор пользователя"
 // @Success      204  "No Content"
 // @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse

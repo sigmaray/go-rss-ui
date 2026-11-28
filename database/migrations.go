@@ -1,4 +1,4 @@
-// This file configures Goose and runs database migration operations using embedded migration files.
+// Этот файл настраивает Goose и выполняет миграции БД из встроенных файлов.
 package database
 
 import (
@@ -15,9 +15,9 @@ var embedMigrations embed.FS
 
 const migrationsDir = "migrations"
 
-// openSQLDB opens a PostgreSQL connection for migration operations.
-// Arguments:
-// dsn is the database connection string used for this operation.
+// openSQLDB открывает соединение PostgreSQL для выполнения миграций.
+// Параметры:
+// dsn — строка подключения к базе данных для этой операции.
 func openSQLDB(dsn string) (*sql.DB, error) {
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
@@ -27,7 +27,7 @@ func openSQLDB(dsn string) (*sql.DB, error) {
 	return db, nil
 }
 
-// configureGoose selects the PostgreSQL dialect and embedded migration source.
+// configureGoose выбирает диалект PostgreSQL и встроенный источник миграций.
 func configureGoose() error {
 	goose.SetBaseFS(embedMigrations)
 
@@ -38,9 +38,9 @@ func configureGoose() error {
 	return nil
 }
 
-// RunMigrations applies all pending migrations using the supplied DSN.
-// Arguments:
-// dsn is the database connection string used for this operation.
+// RunMigrations применяет все ожидающие миграции, используя переданный DSN.
+// Параметры:
+// dsn — строка подключения к базе данных для этой операции.
 func RunMigrations(dsn string) error {
 	if err := configureGoose(); err != nil {
 		return err
@@ -59,9 +59,9 @@ func RunMigrations(dsn string) error {
 	return nil
 }
 
-// RollbackMigration reverts the most recently applied migration.
-// Arguments:
-// dsn is the database connection string used for this operation.
+// RollbackMigration отменяет последнюю применённую миграцию.
+// Параметры:
+// dsn — строка подключения к базе данных для этой операции.
 func RollbackMigration(dsn string) error {
 	if err := configureGoose(); err != nil {
 		return err
@@ -80,9 +80,9 @@ func RollbackMigration(dsn string) error {
 	return nil
 }
 
-// MigrationStatus prints the applied and pending migration versions.
-// Arguments:
-// dsn is the database connection string used for this operation.
+// MigrationStatus выводит версии применённых и ожидающих миграций.
+// Параметры:
+// dsn — строка подключения к базе данных для этой операции.
 func MigrationStatus(dsn string) error {
 	if err := configureGoose(); err != nil {
 		return err

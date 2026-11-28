@@ -1,4 +1,4 @@
-// This file reads SQL input and runs the command-line SQL query operation.
+// Этот файл считывает SQL-ввод и выполняет команду CLI для SQL-запроса.
 package commands
 
 import (
@@ -11,7 +11,7 @@ import (
 	"go-rss-ui/services"
 )
 
-// CommandExecuteSQL runs a SQL query supplied on the command line or interactively.
+// CommandExecuteSQL выполняет SQL-запрос, переданный в командной строке или интерактивно.
 func CommandExecuteSQL() {
 	sqlQuery := readSQLQueryFromInput()
 	if strings.TrimSpace(sqlQuery) == "" {
@@ -26,7 +26,7 @@ func CommandExecuteSQL() {
 	printSQLQueryResult(result)
 }
 
-// readSQLQueryFromInput reads a SQL query from command arguments or standard input.
+// readSQLQueryFromInput считывает SQL-запрос из аргументов команды или стандартного ввода.
 func readSQLQueryFromInput() string {
 	if len(os.Args) > 2 {
 		return strings.Join(os.Args[2:], " ")
@@ -53,9 +53,9 @@ func readSQLQueryFromInput() string {
 	return strings.Join(lines, " ")
 }
 
-// printSQLQueryResult prints query columns and rows in a readable table.
-// Arguments:
-// result contains the SQL query columns and rows to print.
+// printSQLQueryResult выводит столбцы и строки запроса в удобной для чтения таблице.
+// Параметры:
+// result содержит столбцы и строки SQL-запроса для вывода.
 func printSQLQueryResult(result services.SQLQueryResult) {
 	if len(result.Columns) == 0 {
 		fmt.Println("\nQuery executed successfully (no rows returned).")

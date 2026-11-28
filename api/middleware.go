@@ -1,4 +1,4 @@
-// This file defines middleware that protects authenticated REST API routes.
+// Этот файл определяет middleware для защиты маршрутов REST API, требующих авторизации.
 package api
 
 import (
@@ -10,7 +10,7 @@ import (
 	"go-rss-ui/models"
 )
 
-// APIAuthRequired rejects API requests without a valid authenticated session.
+// APIAuthRequired отклоняет запросы API без действительной авторизованной сессии.
 func APIAuthRequired() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		session := sessions.Default(c)

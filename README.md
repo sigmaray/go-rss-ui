@@ -1,157 +1,102 @@
-# Go RSS UI Application
+# Веб-приложение Go RSS UI
 
-A comprehensive RSS feed management web application built with Go, Gin, Gorm, and PostgreSQL. The application provides user authentication, RSS feed management, automatic feed fetching, and detailed logging.
+Веб-приложение для управления RSS-лентами на Go, Gin, GORM и PostgreSQL. Оно поддерживает вход пользователей, управление лентами, автоматическую загрузку записей и подробное журналирование.
 
-## Features
+## Возможности
 
-### Core Features
-- **Home Page**: Displays the application title and navigation
-- **Authentication**: Session-based login system with automatic redirects
-- **User Management**: 
-  - Create, edit, and delete users
-  - Username uniqueness validation
-  - Password hashing with bcrypt
-  - Pagination support
+- Главная страница с заголовком приложения и навигацией.
+- Авторизация на основе сессий с автоматическими перенаправлениями.
+- Управление пользователями: создание, изменение и удаление; проверка уникальности имени; хеширование паролей bcrypt; постраничный вывод.
+- Управление RSS-лентами: добавление, просмотр, удаление, фоновая загрузка, отслеживание состояния и массовые операции.
+- Управление записями: просмотр, постраничный вывод, создание и обновление, полный просмотр, ручная загрузка и массовое удаление.
+- При удалении ленты связанные записи удаляются каскадно на уровне базы данных.
+- Журналы загрузки лент и структурированные журналы хранятся в Redis; доступ к ним есть на страницах `/admin/feed-fetching-log` и `/admin/zerolog`.
+- Фоновый обработчик периодически загружает ленты параллельно (до 10 обработчиков), обрабатывает ошибки и повторные попытки.
 
-### RSS Feed Management
-- **Feed Management**: 
-  - Add, view, and delete RSS feeds
-  - Automatic feed fetching with background worker
-  - Feed status tracking (last successful fetch, errors)
-  - Bulk operations (delete all feeds, seed default feeds)
-- **Item Management**:
-  - View RSS items with pagination
-  - Automatic item creation and updates
-  - Detailed item view with full content
-  - Manual feed fetching
-  - Bulk delete operations
-- **Cascade Deletion**: When a feed is deleted, all associated items are automatically deleted (database-level cascade)
+## Технологии
 
-### Logging
-- **Redis-backed feed fetch logs**:
-  - Success and error tracking for each feed fetch attempt
-  - Maximum 1000 entries (oldest entries automatically removed)
-  - Detailed information: created/updated item counts, error messages
-  - Accessible via authenticated UI pages: `/admin/feed-fetching-log` and `/admin/zerolog`
+- Сервер: Go и Gin
+- База данных: PostgreSQL и ORM GORM
+- Авторизация: сессии Gin
+- Шаблоны: HTML на стороне сервера
+- Разбор RSS: библиотека gofeed
+- Сквозные тесты: Cypress
 
-### Background Processing
-- **Automatic Feed Fetching**: 
-  - Configurable background worker
-  - Periodic feed updates
-  - Concurrent processing (up to 10 workers)
-  - Error handling and retry logic
+## Требования
 
-## Tech Stack
+- Go 1.25 или новее
+- PostgreSQL
+- Node.js и npm для тестов
 
-- **Backend**: Go with Gin web framework
-- **Database**: PostgreSQL with Gorm ORM
-- **Authentication**: Session-based with Gin sessions
-- **Templates**: HTML templates for server-side rendering
-- **RSS Parsing**: gofeed library
-- **Testing**: Cypress for end-to-end testing
+## Установка
 
-## Prerequisites
+### Docker Compose (рекомендуется)
 
-- Go 1.25 or later
-- PostgreSQL database
-- Node.js and npm (for testing)
+1. Клонируйте репозиторий и перейдите в каталог проекта:
 
-## Installation
-
-### Option 1: Using Docker Compose (Recommended)
-
-The easiest way to run the application is using Docker Compose:
-
-1. Clone the repository:
    ```bash
    git clone <repository-url>
    cd go-rss-ui
    ```
 
-2. Start the application (choose one compose file):
-   - Local dev (bundled Postgres + Redis):
-     ```bash
-     docker compose -f docker-compose.with-infra.yml up -d
-     ```
-   - Production (expects external infra network + shared Postgres/Redis):
-     ```bash
-     docker compose -f docker-compose.yml up -d
-     ```
+2. Запустите приложение, выбрав конфигурацию:
 
-3. Database migrations run automatically on container startup (see `docker-entrypoint.sh`).
+   ```bash
+   # Локальная разработка со встроенными PostgreSQL и Redis
+   docker compose -f docker-compose.with-infra.yml up -d
+   # Production с общей внешней инфраструктурой PostgreSQL и Redis
+   docker compose -f docker-compose.yml up -d
+   ```
 
-4. (Optional) Seed default admin user (local dev):
+3. При запуске контейнера автоматически выполняются миграции (см. `docker-entrypoint.sh`). При необходимости создайте администратора:
+
    ```bash
    docker compose -f docker-compose.with-infra.yml exec app ./go-rss-ui users-seed
    ```
 
-The application will be available at `http://localhost:8082`.
+Приложение будет доступно по адресу `http://localhost:8082`. Чтобы остановить локальную конфигурацию или посмотреть журналы:
 
-To stop the application (local dev):
 ```bash
 docker compose -f docker-compose.with-infra.yml down
-```
-
-To view logs (local dev):
-```bash
 docker compose -f docker-compose.with-infra.yml logs -f app
 ```
 
-### Option 2: Manual Installation
+### Ручная установка
 
-1. Clone the repository:
+1. Клонируйте репозиторий и загрузите зависимости Go:
+
    ```bash
    git clone <repository-url>
    cd go-rss-ui
-   ```
-
-2. Install Go dependencies:
-   ```bash
    go mod download
    ```
 
-3. Set up PostgreSQL database and configure the connection string:
+2. Настройте PostgreSQL через `GO_RSS_UI_DATABASE_URL` либо отдельные переменные `GO_RSS_UI_DB_*`. Также задайте секрет сессии:
+
    ```bash
    export GO_RSS_UI_DATABASE_URL="host=localhost user=youruser password=yourpass dbname=yourdb port=5432 sslmode=disable"
-   ```
-   Or use individual variables:
-   ```bash
-   export GO_RSS_UI_DB_HOST=localhost
-   export GO_RSS_UI_DB_USER=youruser
-   export GO_RSS_UI_DB_PASSWORD=yourpass
-   export GO_RSS_UI_DB_NAME=yourdb
-   export GO_RSS_UI_DB_PORT=5432
-   export GO_RSS_UI_DB_SSLMODE=disable
-   export GO_RSS_UI_DB_TIMEZONE=Asia/Shanghai
-   export GO_RSS_UI_SESSION_SECRET=replace-with-a-long-random-secret-at-least-32-characters
+   export GO_RSS_UI_SESSION_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
    ```
 
-4. Run database migrations:
+3. Выполните миграции, при необходимости создайте администратора и запустите сервер:
+
    ```bash
    go run . migrate
-   ```
-
-5. (Optional) Seed default admin user:
-   ```bash
    go run . users-seed
-   ```
-
-6. Run the application:
-   ```bash
    go run . server
    ```
 
-The application will start on `http://localhost:8082` (default port).
+Сервер по умолчанию слушает порт 8082.
 
-### Docker Build
-
-To build the Docker image manually:
+### Сборка Docker-образа
 
 ```bash
 docker build -t go-rss-ui:latest .
 ```
 
-To run the container:
+Для Docker Compose передавайте `GO_RSS_UI_SESSION_SECRET` из окружения или локального файла `.env`, не добавляя реальный production-секрет в репозиторий. На Ubuntu секрет можно создать командой `openssl rand -base64 48`. Файл `.env` не следует хранить в системе контроля версий; production-секрет храните на сервере или в менеджере секретов.
+
+Чтобы запустить собранный образ вручную, передайте параметры подключения к PostgreSQL и секрет сессии:
 
 ```bash
 docker run -d \
@@ -166,281 +111,151 @@ docker run -d \
   go-rss-ui:latest
 ```
 
-For Docker Compose, pass `GO_RSS_UI_SESSION_SECRET` from the environment or an untracked local `.env` file instead of committing a real production secret into the repository.
+## Настройка
 
-On Ubuntu, you can generate and provide the secret in either of these ways:
+Параметры задаются переменными окружения с префиксом `GO_RSS_UI_` (их можно поместить в `.env`).
 
-```bash
-# Option 1: current shell session only
-export GO_RSS_UI_SESSION_SECRET="$(openssl rand -base64 48)"
-docker compose up -d
-```
+### База данных
 
-```bash
-# Option 2: local .env file next to docker-compose.yml
-printf 'GO_RSS_UI_SESSION_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env
-docker compose up -d
-```
+- `GO_RSS_UI_DATABASE_URL` — строка подключения PostgreSQL; имеет приоритет над отдельными параметрами.
+- `GO_RSS_UI_DB_HOST` — сервер (`localhost`).
+- `GO_RSS_UI_DB_USER` — пользователь (`postgres`).
+- `GO_RSS_UI_DB_PASSWORD` — пароль (`postgres`).
+- `GO_RSS_UI_DB_NAME` — имя базы (`go_rss_ui`).
+- `GO_RSS_UI_DB_PORT` — порт (`5432`).
+- `GO_RSS_UI_DB_SSLMODE` — режим SSL (`disable`).
+- `GO_RSS_UI_DB_TIMEZONE` — часовой пояс (`Asia/Shanghai`).
 
-If you use the `.env` file approach, keep that file out of version control and store the real production value only on the target server or in your secret manager.
-
-## Configuration
-
-The application uses environment variables for configuration. All variables use the `GO_RSS_UI_` prefix. Create a `.env` file or set the following variables:
-
-### Database Configuration
-- `GO_RSS_UI_DATABASE_URL` - Complete PostgreSQL connection string (takes precedence over individual variables)
-- `GO_RSS_UI_DB_HOST` - PostgreSQL database host (default: localhost)
-- `GO_RSS_UI_DB_USER` - PostgreSQL database user (default: postgres)
-- `GO_RSS_UI_DB_PASSWORD` - PostgreSQL database password (default: postgres)
-- `GO_RSS_UI_DB_NAME` - PostgreSQL database name (default: go_rss_ui)
-- `GO_RSS_UI_DB_PORT` - PostgreSQL database port (default: 5432)
-- `GO_RSS_UI_DB_SSLMODE` - PostgreSQL SSL mode (default: disable)
-- `GO_RSS_UI_DB_TIMEZONE` - PostgreSQL timezone (default: Asia/Shanghai)
-
-### Redis Configuration
-- `GO_RSS_UI_REDIS_URL` - Complete Redis connection string (takes precedence over individual `GO_RSS_UI_REDIS_*` variables), for example `redis://:password@localhost:6379/0`
-- `GO_RSS_UI_REDIS_HOST` - Redis host (default: localhost)
-- `GO_RSS_UI_REDIS_PORT` - Redis port (default: 6379)
-- `GO_RSS_UI_REDIS_PASSWORD` - Redis password (default: empty)
-
-### Server Configuration
-- `GO_RSS_UI_PORT` - Server port (default: 8082)
-- `GO_RSS_UI_ENV` - Environment name; set to `production` in production deployments
-
-### Session Configuration
-- `GO_RSS_UI_SESSION_SECRET` - Session signing secret; required in production and should be at least 32 characters long
-- `GO_RSS_UI_SESSION_SECURE` - Explicit override for the session cookie `Secure` flag; when omitted, secure cookies are enabled automatically in production
-
-### Background Feed Fetching
-- `GO_RSS_UI_BACKGROUND_FETCH_ENABLED` - Enable/disable background feed fetching (default: true)
-- Feed fetch interval is configured on the `/admin/settings` page (default: 60 seconds)
-
-### Testing
-- `GO_RSS_UI_CYPRESS` - Enable Cypress mode for testing tools (default: false)
-
-## Default Credentials
-
-When seeding users, a default admin user is created:
-- **Username**: `admin`
-- **Password**: `password` (or `admin` depending on seed command)
-
-## CLI Commands
-
-The application supports several CLI commands:
-
-- `go run . server` (or `go run . s`) - Start the web server
-- `go run . migrate` - Run pending database migrations (goose)
-- `go run . migrate-status` - Show database migration status
-- `go run . migrate-down` - Roll back the last database migration
-- `go run . automigrate` - Runs migrations (same as `migrate`, goose)
-- `go run . db-create` - Create the application database
-- `go run . db-drop` - Drop the application database
-- `go run . db-dump-structure` - Dump database schema to `structure.sql` (schema-only)
-- `go run . drop-all-tables` - Drop all tables from the current database
-- `go run . users-seed` - Create default admin user
-- `go run . users-create` - Create a user interactively (reads from stdin)
-- `go run . users-clear` - Clear all data from the users table
-- `go run . feeds-seed` - Create default RSS feeds
-- `go run . feeds-fetch` - Fetch and process all RSS feeds (creates/updates items)
-- `go run . execute-sql "SELECT * FROM feeds"` - Execute a SQL query (argument form)
-- `go run . execute-sql` - Execute a SQL query interactively (reads from stdin until `;` or Ctrl+D)
-
-## Routes (UI + REST API)
-
-### Public UI
-- `GET /` - Home page
-- `GET /feeds` - Public feeds list
-- `GET /login` / `POST /login` - Login form and login handler
-- `POST /logout` - Logout
-- `GET /health` and `HEAD /health` - Health checks
-
-### Authenticated UI (`/admin/*`)
-Admin pages under `/admin` require authentication:
-
-#### User management
-- `GET /admin/users`
-- `GET /admin/users/new`
-- `POST /admin/users`
-- `GET /admin/users/:id/edit`
-- `POST /admin/users/:id/edit`
-- `POST /admin/users/:id/delete`
-
-#### Feed management
-- `GET /admin/feeds`
-- `GET /admin/feeds/new`
-- `POST /admin/feeds`
-- `GET /admin/feeds/:id/edit`
-- `POST /admin/feeds/:id/edit`
-- `GET /admin/feeds/:id`
-- `POST /admin/feeds/:id/fetch`
-- `POST /admin/feeds/:id/delete`
-- `POST /admin/feeds/delete-all`
-- `POST /admin/feeds/seed`
-
-#### Item management
-- `GET /admin/items`
-- `GET /admin/items/:id`
-- `POST /admin/items/fetch`
-- `POST /admin/items/delete-all`
-
-#### Logs / info pages
-- `GET /admin/feed-fetching-log` - Feed fetching logs (latest 1000 entries)
-- `GET /admin/zerolog` - Raw structured logs from Redis
-- `GET /admin/charts` - Charts
-- `GET /admin/info` - Info page
-- `POST /admin/info/dump-db-structure` - Generate `structure.sql`
-
-### Cypress tools UI (only when `GO_RSS_UI_CYPRESS=true`)
-- `GET /test_feeds/*filepath` - Test RSS feed fixtures (served from `./test_feeds`)
-- `GET /tools` - Tools page
-- `POST /tools/clear-all-tables` - Clear all database tables
-- `POST /tools/clear-table` - Clear a specific table (form field `name`: `users`, `feeds`, `items`)
-- `POST /tools/seed-users` - Seed users
-- `POST /tools/seed-users-and-login` - Seed users and log in as admin
-- `POST /tools/seed-feeds` - Seed feeds
-- `POST /tools/drop-db` - Drop database
-- `POST /tools/drop-all-tables` - Drop all tables
-- `POST /tools/create-db` - Create database
-- `POST /tools/automigrate` - Runs migrations (goose)
-- `POST /tools/migrate` - Runs migrations (goose)
-- `POST /tools/dump-db-structure` - Dump schema to `structure.sql`
-- `POST /tools/execute-sql` - Execute SQL queries
-
-### REST API (`/api/v1`) (cookie auth)
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/logout`
-- Protected endpoints (cookie required):
-  - Users:
-    - `GET /api/v1/users`
-    - `POST /api/v1/users`
-    - `GET /api/v1/users/:id`
-    - `PUT /api/v1/users/:id`
-    - `DELETE /api/v1/users/:id`
-  - Feeds:
-    - `GET /api/v1/feeds`
-    - `POST /api/v1/feeds`
-    - `GET /api/v1/feeds/:id`
-    - `PUT /api/v1/feeds/:id`
-    - `DELETE /api/v1/feeds/:id`
-    - `POST /api/v1/feeds/:id/fetch`
-  - Items:
-    - `GET /api/v1/items`
-    - `GET /api/v1/items/:id`
-- Swagger UI: `GET /swagger/*any`
-
-## Database Models
-
-### User
-- `ID` - Primary key
-- `Username` - Unique username (enforced at database level)
-- `Password` - Bcrypt hashed password
-- `CreatedAt`, `UpdatedAt`, `DeletedAt` - Timestamps
-
-### Feed
-- `ID` - Primary key
-- `URL` - Unique feed URL
-- `Title` - Feed title
-- `Description` - Feed description
-- `LastSuccessfullyFetchedAt` - Timestamp of last successful fetch
-- `LastError` - Last error message
-- `LastErrorAt` - Timestamp of last error
-- `Items` - Related items (cascade delete)
-
-### Item
-- `ID` - Primary key
-- `FeedID` - Foreign key to Feed (cascade delete)
-- `Title` - Item title
-- `Link` - Item link
-- `Description` - Item description
-- `Content` - Item content
-- `Author` - Item author
-- `PublishedAt` - Publication date
-- `GUID` - Unique identifier from feed
-- `Feed` - Related feed
-
-## Testing
-
-### End-to-End Tests with Cypress
-
-1. Install Node.js dependencies:
-   ```bash
-   npm install
-   ```
-
-2. Start the web server for Cypress tests with the required environment variables:
-   ```bash
-   GO_RSS_UI_PORT=8083 GO_RSS_UI_DB_NAME=go_rss_ui_test GO_RSS_UI_CYPRESS=1 go run . server
-   ```
-
-   The server will start on `http://localhost:8083` (as configured in `cypress.config.js`).
-
-3. Run Cypress tests:
-   ```bash
-   # Interactive mode
-   npm run cypress:open
-
-   # Headless mode
-   npm run cypress:run
-   ```
-
-### Test Coverage
-
-The Cypress tests cover:
-- Home page functionality
-- Authentication flow (login/logout)
-- User management (create, edit, delete, username uniqueness)
-- Feed management (create, delete, bulk operations)
-- Item management (view, fetch, delete)
-- Logs viewing
-- Error handling
-- Complete user journey integration tests
-
-## Example `.env`
-
-See [`.env.example`](./.env.example) for the current variable names and defaults. The application expects `GO_RSS_UI_*` variables such as `GO_RSS_UI_DB_HOST`, `GO_RSS_UI_DATABASE_URL`, `GO_RSS_UI_CYPRESS`, and `GO_RSS_UI_PORT`.
-
-## Project Structure
-
-```
-go-rss-ui-2/
-├── api/                 # REST API + Swagger (/api/v1, /swagger/*any)
-├── app/                 # Logger + app initialization
-├── commands/           # CLI commands
-├── config/             # Env configuration
-├── database/           # DB connection + goose migrations embed
-│   └── migrations/    # goose SQL migrations (*.sql)
-├── handlers/           # UI handlers + Cypress-only tools handlers
-├── models/             # GORM models (User/Feed/Item)
-├── services/           # Feed processing, background worker, stats/logging
-├── templates/          # HTML templates
-├── static/             # Static assets
-├── cypress/            # Cypress e2e tests
-├── router.go           # UI route setup (gin)
-├── cli.go              # CLI argument dispatch
-└── main.go             # Program entry point
-```
-
-## Development
-
-### Adding New Features
-
-1. Update routes in `router.go`
-2. Add new templates in `templates/` directory
-3. Update models in `models/` if needed
-4. Add corresponding Cypress tests in `cypress/e2e/`
-
-### Database Migrations
-
-The application uses [goose](https://github.com/pressly/goose) for SQL migrations. Migration files live in `database/migrations/`.
+Вместо полной строки подключения можно задать отдельные параметры, например:
 
 ```bash
-go run . migrate
-go run . migrate-status
-go run . migrate-down
+export GO_RSS_UI_DB_HOST=localhost
+export GO_RSS_UI_DB_USER=youruser
+export GO_RSS_UI_DB_PASSWORD=yourpass
+export GO_RSS_UI_DB_NAME=yourdb
+export GO_RSS_UI_DB_PORT=5432
+export GO_RSS_UI_DB_SSLMODE=disable
+export GO_RSS_UI_DB_TIMEZONE=Asia/Shanghai
 ```
 
-To add a new migration, create a file in `database/migrations/` with the next sequential number, for example `00002_add_column.sql`:
+### Redis
+
+- `GO_RSS_UI_REDIS_URL` — полная строка подключения, например `redis://:password@localhost:6379/0`; имеет приоритет над отдельными параметрами.
+- `GO_RSS_UI_REDIS_HOST` — сервер (`localhost`).
+- `GO_RSS_UI_REDIS_PORT` — порт (`6379`).
+- `GO_RSS_UI_REDIS_PASSWORD` — пароль (по умолчанию пустой).
+
+### Сервер и сессии
+
+- `GO_RSS_UI_PORT` — порт сервера (`8082`).
+- `GO_RSS_UI_ENV` — имя окружения; для production задайте `production`.
+- `GO_RSS_UI_SESSION_SECRET` — ключ подписи сессии; обязателен в production и должен содержать не менее 32 символов.
+- `GO_RSS_UI_SESSION_SECURE` — явная настройка флага `Secure` cookie; если не задана, в production защищённые cookie включены автоматически.
+
+### Фоновая загрузка и тесты
+
+- `GO_RSS_UI_BACKGROUND_FETCH_ENABLED` — включение фоновой загрузки (по умолчанию включена).
+- Интервал загрузки настраивается на `/admin/settings` (по умолчанию 60 секунд).
+- `GO_RSS_UI_CYPRESS` — режим инструментов для Cypress (по умолчанию выключен).
+
+## Учётные данные по умолчанию
+
+Команда создания пользователей добавляет администратора `admin`. Пароль по умолчанию — `password` (в зависимости от команды может быть `admin`).
+
+## Команды CLI
+
+- `go run . server` или `go run . s` — запуск веб-сервера.
+- `go run . migrate`, `migrate-status`, `migrate-down`, `automigrate` — миграции и их состояние.
+- `go run . db-create`, `db-drop`, `db-dump-structure`, `drop-all-tables` — операции с базой и схемой.
+- `go run . users-seed`, `users-create`, `users-clear` — управление пользователями.
+- `go run . feeds-seed`, `feeds-fetch` — создание лент и их загрузка.
+- `go run . execute-sql "SELECT * FROM feeds"` — выполнение SQL; без аргумента запрос вводится интерактивно до `;` или Ctrl+D.
+
+Доступны также следующие команды:
+
+- `go run . db-create` создаёт базу приложения, `db-drop` удаляет её.
+- `go run . db-dump-structure` сохраняет схему в `structure.sql` (только схему), `drop-all-tables` удаляет все таблицы текущей базы.
+- `go run . users-create` интерактивно создаёт пользователя и считывает данные из стандартного ввода; `users-clear` удаляет данные таблицы пользователей.
+- `go run . feeds-fetch` загружает и обрабатывает все RSS-ленты, создавая и обновляя записи.
+- `go run . automigrate` выполняет миграции так же, как `migrate` (Goose).
+
+## Маршруты (интерфейс и REST API)
+
+### Публичный интерфейс
+
+- `GET /` — главная страница; `GET /feeds` — список лент.
+- `GET /login`, `POST /login` — форма и обработчик входа; `POST /logout` — выход.
+- `GET /health` и `HEAD /health` — проверка работоспособности.
+
+### Интерфейс администратора (`/admin/*`)
+
+Все страницы требуют авторизации.
+
+- Пользователи: `GET /admin/users`, `/admin/users/new`, `/admin/users/:id/edit`; `POST /admin/users`, `/admin/users/:id/edit`, `/admin/users/:id/delete`.
+- Ленты: `GET /admin/feeds`, `/admin/feeds/new`, `/admin/feeds/:id`, `/admin/feeds/:id/edit`; `POST /admin/feeds`, `/admin/feeds/:id/edit`, `/admin/feeds/:id/fetch`, `/admin/feeds/:id/delete`, `/admin/feeds/delete-all`, `/admin/feeds/seed`.
+- Записи: `GET /admin/items`, `/admin/items/:id`; `POST /admin/items/fetch`, `/admin/items/delete-all`.
+- Журналы и сведения: `GET /admin/feed-fetching-log`, `/admin/zerolog`, `/admin/charts`, `/admin/info`; `POST /admin/info/dump-db-structure`.
+
+### Инструменты Cypress (только при `GO_RSS_UI_CYPRESS=true`)
+
+- `GET /test_feeds/*filepath` — тестовые RSS-файлы из `./test_feeds`; `GET /tools` — страница инструментов.
+- `POST /tools/clear-all-tables`, `/tools/clear-table`, `/tools/seed-users`, `/tools/seed-users-and-login`, `/tools/seed-feeds` — очистка и заполнение данных.
+- `POST /tools/drop-db`, `/tools/drop-all-tables`, `/tools/create-db`, `/tools/automigrate`, `/tools/migrate`, `/tools/dump-db-structure`, `/tools/execute-sql` — операции с базой.
+
+### REST API (`/api/v1`, авторизация cookie)
+
+- `POST /api/v1/auth/login`, `/api/v1/auth/logout` — вход и выход.
+- Для авторизованных запросов доступны следующие маршруты:
+  - Пользователи: `GET` и `POST /api/v1/users`; `GET`, `PUT` и `DELETE /api/v1/users/:id`.
+  - Ленты: `GET` и `POST /api/v1/feeds`; `GET`, `PUT` и `DELETE /api/v1/feeds/:id`; `POST /api/v1/feeds/:id/fetch`.
+  - Записи: `GET /api/v1/items` и `GET /api/v1/items/:id`.
+- Swagger UI: `GET /swagger/*any`.
+
+## Модели базы данных
+
+- **User**: `ID` — первичный ключ; `Username` — уникальное имя (ограничение задано и в базе данных); `Password` — пароль, захешированный bcrypt; `CreatedAt`, `UpdatedAt`, `DeletedAt` — временные метки.
+- **Feed**: `ID` — первичный ключ; `URL` — уникальный адрес ленты; `Title` и `Description` — заголовок и описание; `LastSuccessfullyFetchedAt` — время последней успешной загрузки; `LastError` и `LastErrorAt` — последняя ошибка и время её возникновения; `Items` — связанные записи с каскадным удалением.
+- **Item**: `ID` — первичный ключ; `FeedID` — внешний ключ на Feed с каскадным удалением; `Title`, `Link`, `Description`, `Content`, `Author`, `PublishedAt` — данные записи; `GUID` — уникальный идентификатор из ленты; `Feed` — связанная лента.
+
+## Тестирование
+
+### Сквозные тесты Cypress
+
+Установите зависимости, запустите сервер тестов и выполните тесты:
+
+```bash
+npm install
+GO_RSS_UI_PORT=8083 GO_RSS_UI_DB_NAME=go_rss_ui_test GO_RSS_UI_CYPRESS=1 go run . server
+npm run cypress:open
+npm run cypress:run
+```
+
+Тесты проверяют главную страницу, авторизацию (вход и выход), управление пользователями (создание, изменение, удаление и уникальность имени), управление лентами (создание, удаление и массовые операции), записи (просмотр, загрузку и удаление), журналы, обработку ошибок и полный пользовательский сценарий. Подробности приведены в [README Cypress](./cypress/README.md).
+
+Проверки Cypress охватывают главную страницу, поток авторизации, управление пользователями и лентами, просмотр и загрузку записей, журналы, обработку ошибок, интеграционный сценарий и REST API.
+
+## Пример `.env`
+
+См. [`.env.example`](./.env.example) для актуальных имён переменных и значений по умолчанию. Используются параметры `GO_RSS_UI_*`, например `GO_RSS_UI_DB_HOST`, `GO_RSS_UI_DATABASE_URL`, `GO_RSS_UI_CYPRESS` и `GO_RSS_UI_PORT`.
+
+## Структура проекта
+
+- `api/` — REST API и Swagger.
+- `app/` — журналирование и инициализация приложения.
+- `commands/` — команды CLI.
+- `config/`, `database/`, `database/migrations/` — настройки, подключение и миграции.
+- `handlers/`, `models/`, `services/` — обработчики, модели GORM и бизнес-логика.
+- `templates/`, `static/` — HTML-шаблоны и статические файлы.
+- `cypress/` — сквозные тесты.
+- `router.go`, `cli.go`, `main.go` — маршрутизация, диспетчеризация CLI и точка входа.
+
+## Разработка
+
+При добавлении возможностей обновляйте маршруты в `router.go`, шаблоны в `templates/`, модели при необходимости и соответствующие Cypress-тесты в `cypress/e2e/`.
+
+Для миграций используется [goose](https://github.com/pressly/goose); файлы находятся в `database/migrations/`. Новому файлу назначайте следующий последовательный номер (например, `00002_add_column.sql`) и описывайте действия миграции в секциях `-- +goose Up` и `-- +goose Down`.
+
+Пример содержимого файла миграции:
 
 ```sql
 -- +goose Up
@@ -450,26 +265,20 @@ ALTER TABLE feeds ADD COLUMN example TEXT;
 ALTER TABLE feeds DROP COLUMN example;
 ```
 
-### Key Features Implementation
+Ключевые решения реализации: каскадное удаление на уровне БД с ограничением GORM `constraint:OnDelete:CASCADE`, проверка уникальности имён на уровне приложения и базы данных, хранение журналов загрузки и статистики в Redis, настраиваемый пул параллельной фоновой загрузки и библиотека paginate для постраничного вывода пользователей, лент и записей.
 
-- **Cascade Deletion**: Implemented at database level using GORM constraints (`constraint:OnDelete:CASCADE`)
-- **Username Uniqueness**: Enforced at both application and database levels
-- **Redis-backed Logging**: Feed fetch logs + structured stats stored in Redis
-- **Background Fetching**: Configurable worker pool with concurrent processing
-- **Pagination**: Implemented for users, feeds, and items using the paginate library
+## Скриншоты
 
-## Screenshots
+<img width="1306" height="1074" alt="Скриншот приложения" src="https://github.com/user-attachments/assets/5166352d-f0f6-4524-b48b-c24babaaa4a4" />
 
-<img width="1306" height="1074" alt="image" src="https://github.com/user-attachments/assets/5166352d-f0f6-4524-b48b-c24babaaa4a4" />
+<img width="1306" height="1074" alt="Скриншот приложения" src="https://github.com/user-attachments/assets/7a71ae73-a971-40fd-9161-2ea64b2d07c7" />
 
-<img width="1306" height="1074" alt="image" src="https://github.com/user-attachments/assets/7a71ae73-a971-40fd-9161-2ea64b2d07c7" />
+<img width="1306" height="1074" alt="Скриншот приложения" src="https://github.com/user-attachments/assets/3bcbf654-2c8e-428a-a5be-6589513fcaaa" />
 
-<img width="1306" height="1074" alt="image" src="https://github.com/user-attachments/assets/3bcbf654-2c8e-428a-a5be-6589513fcaaa" />
+<img width="1306" height="1130" alt="Скриншот приложения" src="https://github.com/user-attachments/assets/eb9bff67-512f-4867-8605-8ce3891a1eae" />
 
-<img width="1306" height="1130" alt="image" src="https://github.com/user-attachments/assets/eb9bff67-512f-4867-8605-8ce3891a1eae" />
+<img width="1306" height="1130" alt="Скриншот приложения" src="https://github.com/user-attachments/assets/cc29b8d6-cd7f-4526-8d9b-cf9c35bc4eb2" />
 
-<img width="1306" height="1130" alt="image" src="https://github.com/user-attachments/assets/cc29b8d6-cd7f-4526-8d9b-cf9c35bc4eb2" />
+## Лицензия
 
-## License
-
-This project is open source and available under the MIT License.
+Проект распространяется с открытым исходным кодом по лицензии MIT.

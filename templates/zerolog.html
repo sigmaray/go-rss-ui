@@ -118,7 +118,7 @@
     {{ end }}
 
     <script>
-        // Format JSON when collapse is shown
+        // Форматировать JSON при раскрытии свёрнутого блока.
         document.addEventListener('DOMContentLoaded', function() {
             const jsonButtons = document.querySelectorAll('.json-view-btn');
             jsonButtons.forEach(function(button) {
@@ -136,7 +136,7 @@
                                 const jsonObj = JSON.parse(rawJson);
                                 codeElement.textContent = JSON.stringify(jsonObj, null, 2);
                             } catch (e) {
-                                // If JSON parsing fails, show raw content
+                                // Если разбор JSON не удался, показать исходное содержимое.
                                 codeElement.textContent = jsonDataElement.textContent.trim();
                             }
                         }

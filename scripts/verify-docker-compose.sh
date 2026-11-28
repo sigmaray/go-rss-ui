@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# verify-docker-compose.sh — validate and smoke-test all docker-compose*.yml files.
+# verify-docker-compose.sh — проверить конфигурацию и выполнить быстрые проверки всех файлов docker-compose*.yml.
 #
-# Usage:
+# Использование:
 #   bash scripts/verify-docker-compose.sh
 #   bash scripts/verify-docker-compose.sh docker-compose.yml docker-compose.with-infra.yml
 #

@@ -1,4 +1,4 @@
-// This file provides default feed data and services for seeding and activating feeds.
+// Этот файл содержит данные лент по умолчанию и функции их добавления и активации.
 package services
 
 import (
@@ -9,14 +9,14 @@ import (
 	"gorm.io/gorm"
 )
 
-// SeedFeedsResult reports how many feeds were added, skipped, or failed.
+// SeedFeedsResult содержит число добавленных, пропущенных лент и ошибок.
 type SeedFeedsResult struct {
 	Created int
 	Existed int
 	Errors  int
 }
 
-// DefaultFeedURLs returns the built-in list of RSS feed URLs.
+// DefaultFeedURLs возвращает встроенный список URL RSS-лент.
 func DefaultFeedURLs() []string {
 	return []string{
 		"https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
@@ -45,14 +45,14 @@ func DefaultFeedURLs() []string {
 	}
 }
 
-// SeedFeeds inserts the built-in feeds and returns an operation summary.
+// SeedFeeds добавляет встроенные ленты и возвращает сводку операции.
 func SeedFeeds() SeedFeedsResult {
 	return SeedFeedsWithURLs(DefaultFeedURLs())
 }
 
-// SeedFeedsWithURLs inserts the supplied feed URLs and returns an operation summary.
-// Arguments:
-// feedURLs contains the source URLs to add to the database.
+// SeedFeedsWithURLs добавляет переданные URL лент и возвращает сводку операции.
+// Параметры:
+// feedURLs содержит URL источников для добавления в базу данных.
 func SeedFeedsWithURLs(feedURLs []string) SeedFeedsResult {
 	ensurePrimaryDatabase()
 
@@ -82,9 +82,9 @@ func SeedFeedsWithURLs(feedURLs []string) SeedFeedsResult {
 	return result
 }
 
-// SetAllFeedsActive sets the active state of every feed and returns the affected count.
-// Arguments:
-// active is the state to apply: true enables feeds and false disables them.
+// SetAllFeedsActive задаёт активность всех лент и возвращает число изменённых записей.
+// Параметры:
+// active — устанавливаемое состояние: true включает ленты, false отключает их.
 func SetAllFeedsActive(active bool) (int64, error) {
 	ensurePrimaryDatabase()
 

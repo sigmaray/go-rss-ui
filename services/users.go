@@ -1,4 +1,4 @@
-// This file provides user-account creation, cleanup, and default administrator setup.
+// Этот файл создаёт и удаляет учётные записи и настраивает администратора по умолчанию.
 package services
 
 import (
@@ -12,13 +12,13 @@ import (
 	"gorm.io/gorm"
 )
 
-// EnsureAdminUserResult reports whether the default administrator was created or found.
+// EnsureAdminUserResult сообщает, был ли администратор по умолчанию создан или уже существовал.
 type EnsureAdminUserResult struct {
 	User    models.User
 	Created bool
 }
 
-// ClearUsers removes all user accounts and returns the number deleted.
+// ClearUsers удаляет учётные записи пользователей и возвращает число удалённых записей.
 func ClearUsers() (int64, error) {
 	ensurePrimaryDatabase()
 
@@ -26,10 +26,10 @@ func ClearUsers() (int64, error) {
 	return result.RowsAffected, result.Error
 }
 
-// CreateUser validates, hashes, and stores a new user account.
-// Arguments:
-// username is the account name to validate and store for the new user.
-// password is the new plaintext credential to hash before storing the account.
+// CreateUser проверяет данные, хеширует пароль и сохраняет новую учётную запись.
+// Параметры:
+// username — имя новой учётной записи для проверки и сохранения.
+// password — новый пароль в открытом виде для хеширования перед сохранением учётной записи.
 func CreateUser(username, password string) (models.User, error) {
 	ensurePrimaryDatabase()
 
@@ -59,7 +59,7 @@ func CreateUser(username, password string) (models.User, error) {
 	return user, nil
 }
 
-// EnsureAdminUser creates the default administrator when no users exist.
+// EnsureAdminUser создаёт администратора по умолчанию, если пользователей нет.
 func EnsureAdminUser() (EnsureAdminUserResult, error) {
 	ensurePrimaryDatabase()
 

@@ -38,33 +38,33 @@ describe('Items Management', () => {
   describe('View Item', () => {
     it('should show error when viewing non-existent item', () => {
       cy.visit('/admin/items/99999', { failOnStatusCode: false })
-      // Should stay on the same URL (no redirect)
+      // URL должен остаться прежним (без перенаправления).
       cy.url().should('include', '/admin/items/99999')
-      // Should return 404 status
+      // Должен вернуться статус 404.
       cy.request({
         url: '/admin/items/99999',
         failOnStatusCode: false
       }).then((response) => {
         expect(response.status).to.eq(404)
       })
-      // Should show error message
+      // Должно отображаться сообщение об ошибке.
       cy.get('.alert-danger').should('be.visible').should('contain', 'Item not found')
     })
 
     it('should display item detail page when items exist', () => {
-      // First, ensure we have items by creating a feed and fetching items
+      // Сначала создать ленту и загрузить записи, чтобы они появились.
       cy.visit('/admin/feeds/new')
       cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/test1.xml')
       cy.get('form[action="/admin/feeds"]').submit()
       cy.url().should('include', '/admin/feeds')
       
-      // Fetch items from the feed
+      // Загрузить записи из ленты.
       cy.visit('/admin/items')
       cy.get('form[action="/admin/items/fetch"] button').click()
       cy.url().should('include', '/admin/items')
       cy.get('.alert-success').should('be.visible').should('contain', 'Fetched items')
       
-      // Now verify we can view an item
+      // Теперь проверить, что запись можно открыть.
       cy.get('tbody tr').should('have.length.at.least', 1)
       cy.get('tbody tr').first().find('a[href*="/items/"]').invoke('attr', 'href').then((href) => {
         const itemId = href.split('/').pop()
@@ -78,9 +78,9 @@ describe('Items Management', () => {
   describe('Items with Feeds', () => {
     it('should display feed information for items', () => {
       cy.visit('/admin/items')
-      // Verify table structure includes Feed column
+      // Проверить, что таблица содержит столбец ленты.
       cy.get('table thead tr').should('contain', 'Feed')
-      // If items exist, verify feed column has content
+      // Если записи есть, проверить содержимое столбца ленты.
       cy.get('body').then(($body) => {
         if ($body.find('tbody tr').length > 0) {
           cy.get('tbody tr').first().find('td').eq(2).should('exist') // Feed column
@@ -91,14 +91,14 @@ describe('Items Management', () => {
 
   describe('Delete All Items', () => {
     beforeEach(() => {
-      // Create a feed and fetch items to have some items to delete
+      // Создать ленту и загрузить записи для последующего удаления.
       const feedUrl = Cypress.config('baseUrl') + '/test_feeds/test1.xml'
       cy.visit('/admin/feeds/new')
       cy.get('input[name="url"]').type(feedUrl)
       cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
       cy.url().should('include', '/admin/feeds')
       
-      // Fetch items from the feed
+      // Загрузить записи из ленты.
       cy.visit('/admin/items')
       cy.get('form[action="/admin/items/fetch"] button').click()
       cy.url().should('include', '/admin/items')
@@ -115,7 +115,7 @@ describe('Items Management', () => {
     it('should delete all items when confirmed', () => {
       cy.visit('/admin/items')
       
-      // Verify items exist
+      // Проверить наличие записей.
       cy.get('tbody tr').then(($rows) => {
         const initialCount = $rows.length
         expect(initialCount).to.be.at.least(1)
@@ -124,7 +124,7 @@ describe('Items Management', () => {
         cy.get('form[action="/admin/items/delete-all"] button').click()
         
         cy.url().should('include', '/admin/items')
-        // All items should be deleted
+        // Все записи должны быть удалены.
         cy.get('tbody tr').should('have.length', 0)
       })
     })
@@ -132,7 +132,7 @@ describe('Items Management', () => {
     it('should not delete items when confirmation is rejected', () => {
       cy.visit('/admin/items')
       
-      // Count items before
+      // Посчитать записи до операции.
       cy.get('tbody tr').then(($rows) => {
         const initialCount = $rows.length
         expect(initialCount).to.be.at.least(1)
@@ -140,7 +140,7 @@ describe('Items Management', () => {
         cy.stubConfirm(false)
         cy.get('form[action="/admin/items/delete-all"] button').click()
         
-        // Items should still exist
+        // Записи должны сохраниться.
         cy.get('tbody tr').should('have.length', initialCount)
       })
     })

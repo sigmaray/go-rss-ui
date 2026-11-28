@@ -1,4 +1,4 @@
-// This file provides interactive command-line operations for user accounts.
+// Этот файл содержит интерактивные команды CLI для работы с учётными записями пользователей.
 package commands
 
 import (
@@ -17,7 +17,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// CommandClearUsers removes all user accounts.
+// CommandClearUsers удаляет все учётные записи пользователей.
 func CommandClearUsers() {
 	rowsAffected, err := services.ClearUsers()
 	if err != nil {
@@ -27,12 +27,12 @@ func CommandClearUsers() {
 	app.Logger.Info().Int64("rows_affected", rowsAffected).Msg("Successfully cleared users table")
 }
 
-// CommandSeedUsers creates the default administrative account if needed.
+// CommandSeedUsers при необходимости создаёт администратора по умолчанию.
 func CommandSeedUsers() {
 	SeedUsers()
 }
 
-// CommandCreateUser interactively creates a user account.
+// CommandCreateUser интерактивно создаёт учётную запись пользователя.
 func CommandCreateUser() {
 	input := validation.UserInputCreate{
 		Username:        readLine("Login: "),
@@ -52,7 +52,7 @@ func CommandCreateUser() {
 	app.Logger.Info().Str("username", user.Username).Msg("User created successfully")
 }
 
-// CommandEditUser interactively changes a user's password.
+// CommandEditUser интерактивно меняет пароль пользователя.
 func CommandEditUser() {
 	database.Connect()
 	username := readLine("Login: ")
@@ -84,7 +84,7 @@ func CommandEditUser() {
 	fmt.Printf("Updated password for user %q.\n", user.Username)
 }
 
-// CommandShowUsers prints the user accounts in the database.
+// CommandShowUsers выводит учётные записи пользователей из базы данных.
 func CommandShowUsers() {
 	database.Connect()
 	var users []models.User
@@ -101,9 +101,9 @@ func CommandShowUsers() {
 	}
 }
 
-// readLine prints a prompt and reads one line from standard input.
-// Arguments:
-// prompt is the text displayed before reading input from the terminal.
+// readLine выводит приглашение и считывает одну строку из стандартного ввода.
+// Параметры:
+// prompt — текст, отображаемый перед чтением ввода из терминала.
 func readLine(prompt string) string {
 	fmt.Print(prompt)
 	scanner := bufio.NewScanner(os.Stdin)
@@ -116,9 +116,9 @@ func readLine(prompt string) string {
 	return strings.TrimSpace(scanner.Text())
 }
 
-// readPassword prompts for a password without echoing the input.
-// Arguments:
-// prompt is the text displayed before reading input from the terminal.
+// readPassword запрашивает пароль, не отображая введённые символы.
+// Параметры:
+// prompt — текст, отображаемый перед чтением ввода из терминала.
 func readPassword(prompt string) string {
 	fmt.Print(prompt)
 	password, err := term.ReadPassword(int(syscall.Stdin))
@@ -129,7 +129,7 @@ func readPassword(prompt string) string {
 	return string(password)
 }
 
-// SeedUsers creates the default administrative account if it does not exist.
+// SeedUsers создаёт администратора по умолчанию, если он ещё не существует.
 func SeedUsers() {
 	result, err := services.EnsureAdminUser()
 	if err != nil {

@@ -1,4 +1,4 @@
-// This file implements Cypress-only endpoints for database setup, migrations, and schema dumps.
+// Этот файл реализует конечные точки настройки базы, миграций и выгрузки схемы, доступные только в Cypress.
 package handlers
 
 import (
@@ -11,7 +11,7 @@ import (
 	"go-rss-ui/services"
 )
 
-// DropDB drops the application database in Cypress test mode.
+// DropDB удаляет базу данных приложения в режиме Cypress.
 func DropDB(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -32,7 +32,7 @@ func DropDB(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
-// DropAllTables clears application tables in Cypress test mode.
+// DropAllTables очищает таблицы приложения в режиме Cypress.
 func DropAllTables(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -69,7 +69,7 @@ func DropAllTables(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
-// CreateDB creates the application database in Cypress test mode.
+// CreateDB создаёт базу данных приложения в режиме тестирования Cypress.
 func CreateDB(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -96,7 +96,7 @@ func CreateDB(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
-// Migrate applies pending database migrations in Cypress test mode.
+// Migrate применяет ожидающие миграции базы данных в режиме Cypress.
 func Migrate(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -115,7 +115,7 @@ func Migrate(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
-// DumpDBStructure returns a schema dump in Cypress test mode.
+// DumpDBStructure возвращает выгрузку схемы в режиме Cypress.
 func DumpDBStructure(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return

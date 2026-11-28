@@ -1,4 +1,4 @@
-// This file tests shared handler helpers for database errors and pagination.
+// Этот файл проверяет общие вспомогательные функции обработчиков для ошибок БД и пагинации.
 package handlers
 
 import (
@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// TestIsUniqueConstraintError verifies database uniqueness errors are recognized.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestIsUniqueConstraintError проверяет распознавание ошибок уникальности базы данных.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestIsUniqueConstraintError(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -70,9 +70,9 @@ func TestIsUniqueConstraintError(t *testing.T) {
 	}
 }
 
-// TestGeneratePageNumbers verifies pagination ranges for different page positions.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestGeneratePageNumbers проверяет диапазоны пагинации для разных положений страницы.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestGeneratePageNumbers(t *testing.T) {
 	tests := []struct {
 		name         string
@@ -119,7 +119,7 @@ func TestGeneratePageNumbers(t *testing.T) {
 			expectedLen: 0, // Variable length, just check it's reasonable
 			description: "Should show first pages with ellipsis",
 			validateFunc: func(pages []interface{}) bool {
-				// Should start with 1 and end with 20
+				// Должно начинаться с 1 и заканчиваться 20.
 				firstPage := pages[0].(int64)
 				lastPage := pages[len(pages)-1].(int64)
 				return firstPage == 1 && lastPage == 20 && len(pages) >= 5
@@ -132,7 +132,7 @@ func TestGeneratePageNumbers(t *testing.T) {
 			expectedLen: 0, // Variable length
 			description: "Should show pages around current with ellipsis",
 			validateFunc: func(pages []interface{}) bool {
-				// Should have current page and reasonable structure
+				// Должна содержать текущую страницу и иметь ожидаемую структуру.
 				hasCurrent := false
 				for _, p := range pages {
 					if p == int64(10) {
@@ -149,7 +149,7 @@ func TestGeneratePageNumbers(t *testing.T) {
 			expectedLen: 0, // Variable length
 			description: "Should show last pages with ellipsis",
 			validateFunc: func(pages []interface{}) bool {
-				// Should end with 20
+				// Должно заканчиваться 20.
 				lastPage := pages[len(pages)-1].(int64)
 				return lastPage == 20 && len(pages) >= 5
 			},
@@ -173,7 +173,7 @@ func TestGeneratePageNumbers(t *testing.T) {
 			if tt.expectedLen > 0 {
 				assert.Equal(t, tt.expectedLen, len(result), tt.description)
 			} else if tt.totalPages > 0 {
-				// For variable length cases, just check it's reasonable
+				// Для переменной длины проверить, что результат выглядит разумно.
 				assert.Greater(t, len(result), 0, "Should return at least one page")
 			}
 
@@ -181,7 +181,7 @@ func TestGeneratePageNumbers(t *testing.T) {
 				assert.True(t, tt.validateFunc(result), "Custom validation failed for: "+tt.description)
 			}
 
-			// Additional validation: check that all page numbers are valid
+			// Дополнительная проверка: убедиться, что номера всех страниц допустимы.
 			for i, page := range result {
 				if pageNum, ok := page.(int64); ok {
 					if pageNum != -1 { // -1 is ellipsis marker

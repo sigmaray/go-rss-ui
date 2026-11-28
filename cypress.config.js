@@ -17,7 +17,7 @@ module.exports = defineConfig({
       openMode: 0,
     },
     setupNodeEvents(on, config) {
-      // implement node event listeners here
+      // реализуйте здесь обработчики событий Node.
     },
   },
 })

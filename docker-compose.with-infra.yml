@@ -1,4 +1,4 @@
-# Production stack with persistent PostgreSQL and Redis managed by Compose.
+# Production-конфигурация с постоянными PostgreSQL и Redis под управлением Compose.
 
 services:
   postgres:

@@ -1,4 +1,4 @@
-// This file renders administrator runtime information and handles database schema downloads.
+// Этот файл отображает сведения о работе приложения для администратора и обрабатывает выгрузку схемы БД.
 package handlers
 
 import (
@@ -18,24 +18,24 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// EnvVarInfo contains information about an environment variable
-// EnvVarInfo describes an environment setting shown on the application info page.
+// EnvVarInfo содержит сведения о переменной окружения.
+// EnvVarInfo описывает параметр окружения на странице сведений о приложении.
 type EnvVarInfo struct {
 	Name        string
 	Value       string
 	Description string
 }
 
-// ShowInfo renders application settings and runtime information for administrators.
+// ShowInfo отображает настройки приложения и сведения о его работе для администратора.
 func ShowInfo(c *gin.Context) {
-	// Get statistics
+	// Получить статистику.
 	var feedsCount int64
 	database.DB.Model(&models.Feed{}).Count(&feedsCount)
 
 	var itemsCount int64
 	database.DB.Model(&models.Item{}).Count(&itemsCount)
 
-	// Get last successful fetch
+	// Получить время последней успешной загрузки.
 	var lastSuccessFeed models.Feed
 	var lastSuccessTime *time.Time
 	database.DB.Where("last_successfully_fetched_at IS NOT NULL").
@@ -45,7 +45,7 @@ func ShowInfo(c *gin.Context) {
 		lastSuccessTime = lastSuccessFeed.LastSuccessfullyFetchedAt
 	}
 
-	// Get last error fetch
+	// Получить время последней ошибки загрузки.
 	var lastErrorFeed models.Feed
 	var lastErrorTime *time.Time
 	var lastError string
@@ -57,7 +57,7 @@ func ShowInfo(c *gin.Context) {
 		lastError = lastErrorFeed.LastError
 	}
 
-	// Get environment variables
+	// Получить переменные окружения.
 	envVars := []EnvVarInfo{
 		{
 			Name:        "GO_RSS_UI_DATABASE_URL",
@@ -150,7 +150,7 @@ func ShowInfo(c *gin.Context) {
 	c.HTML(http.StatusOK, "info.html", data)
 }
 
-// DumpDBStructureAdmin creates and serves a database schema dump to an administrator.
+// DumpDBStructureAdmin создаёт и передаёт администратору выгрузку схемы базы данных.
 func DumpDBStructureAdmin(c *gin.Context) {
 	session := sessions.Default(c)
 
@@ -167,9 +167,9 @@ func DumpDBStructureAdmin(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/info")
 }
 
-// maskPassword hides credentials in a database or Redis connection value.
-// Arguments:
-// value is the connection string whose password must be hidden before display.
+// maskPassword скрывает учётные данные в строке подключения к базе данных или Redis.
+// Параметры:
+// value — строка подключения, пароль в которой нужно скрыть перед отображением.
 func maskPassword(value string) string {
 	if value == "" {
 		return "(not set)"
@@ -201,7 +201,7 @@ func maskPassword(value string) string {
 			}
 		}
 	}
-	// If it's a connection string with password=, mask the password
+	// Если строка подключения содержит password=, скрыть пароль.
 	if strings.Contains(value, "password=") {
 		parts := strings.Split(value, " ")
 		for i, part := range parts {
@@ -212,18 +212,18 @@ func maskPassword(value string) string {
 		}
 		return strings.Join(parts, " ")
 	}
-	// Otherwise, just mask the whole value if it looks like a password
+	// Иначе скрыть всё значение, если оно похоже на пароль.
 	if len(value) > 0 && value != "(not set)" {
 		return "***"
 	}
 	return value
 }
 
-// getEnvValueOrDefault returns the value or default string
-// getEnvValueOrDefault returns an environment value or its configured fallback.
-// Arguments:
-// key is the environment variable or setting name to look up.
-// defaultValue is the fallback returned when the requested setting is unset or empty.
+// getEnvValueOrDefault возвращает значение или строку по умолчанию.
+// getEnvValueOrDefault возвращает значение переменной окружения или настроенное резервное значение.
+// Параметры:
+// key — имя переменной окружения или параметра для поиска.
+// defaultValue — резервное значение, возвращаемое, если параметр не задан или пуст.
 func getEnvValueOrDefault(key, defaultValue string) string {
 	value := os.Getenv(key)
 	if value == "" {

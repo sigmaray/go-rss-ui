@@ -1,4 +1,4 @@
-// This file implements REST API endpoints for listing and retrieving feed items.
+// Этот файл реализует конечные точки REST API для просмотра списка и получения записей лент.
 package api
 
 import (
@@ -9,13 +9,13 @@ import (
 	"go-rss-ui/models"
 )
 
-// ListItems godoc
-// @Summary      List items
-// @Description  Returns paginated list of RSS items
+// ListItems: документация Godoc.
+// @Summary      Список записей
+// @Description  Возвращает список RSS-записей с пагинацией
 // @Tags         items
 // @Produce      json
-// @Param        page     query     int  false  "Page number"  default(1)
-// @Param        feed_id  query     int  false  "Filter by feed ID"
+// @Param        page     query     int  false  "Номер страницы"  default(1)
+// @Param        feed_id  query     int  false  "Фильтр по идентификатору ленты"
 // @Success      200      {object}  PaginatedItemsResponse
 // @Failure      401      {object}  ErrorResponse
 // @Security     CookieAuth
@@ -44,12 +44,12 @@ func ListItems(c *gin.Context) {
 	})
 }
 
-// GetItem godoc
-// @Summary      Get item
-// @Description  Returns a single RSS item by ID
+// GetItem: документация Godoc.
+// @Summary      Получить запись
+// @Description  Возвращает RSS-запись по идентификатору
 // @Tags         items
 // @Produce      json
-// @Param        id   path      int  true  "Item ID"
+// @Param        id   path      int  true  "Идентификатор записи"
 // @Success      200  {object}  ItemResponse
 // @Failure      400  {object}  ErrorResponse
 // @Failure      401  {object}  ErrorResponse

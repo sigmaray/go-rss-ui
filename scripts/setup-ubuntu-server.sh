@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #
-# setup-ubuntu-server.sh — prepare a fresh Ubuntu server for deploying go-rss-ui.
+# setup-ubuntu-server.sh — подготовить новый сервер Ubuntu к развёртыванию go-rss-ui.
 #
-# Run on the server (requires root):
+# Запустить на сервере (требуются права root):
 #   sudo bash scripts/setup-ubuntu-server.sh
 #
-# Full install (setup + git clone + docker compose up):
+# Полная установка (настройка + git clone + запуск docker compose):
 #   sudo GIT_REPO=https://github.com/you/go-rss-ui.git \
 #        GO_RSS_UI_SESSION_SECRET="$(openssl rand -hex 64)" \
 #        bash scripts/setup-ubuntu-server.sh --deploy
@@ -47,12 +47,12 @@ Usage:
   sudo bash scripts/setup-ubuntu-server.sh [options]
 
 Options:
-  --no-ufw                  Do not configure UFW
-  --app-dir PATH            Application directory (default: /opt/go-rss-ui)
-  --docker-user USER        Add user to the docker group
-  --deploy                  Clone repository and start docker compose
-  --skip-clone              Do not clone repository (code already in --app-dir; for CI)
-  --compose-file FILE       Compose file (default: docker-compose.yml)
+  --no-ufw                  Не настраивать UFW
+  --app-dir PATH            Каталог приложения (по умолчанию: /opt/go-rss-ui)
+  --docker-user USER        Добавить пользователя в группу docker
+  --deploy                  Клонировать репозиторий и запустить docker compose
+  --skip-clone              Не клонировать репозиторий (код уже находится в --app-dir; для CI)
+  --compose-file FILE       Файл Compose (по умолчанию: docker-compose.yml)
   -h, --help                Show this help
 
 Environment variables (for --deploy):
@@ -66,10 +66,10 @@ Environment variables (for --deploy):
                             use docker-compose.with-infra.yml for bundled Postgres/Redis)
 
 Examples:
-  # Server setup only (Docker, UFW)
+  # Только настройка сервера (Docker, UFW)
   sudo bash scripts/setup-ubuntu-server.sh
 
-  # Setup + first deploy
+  # Настройка и первое развёртывание
   sudo GIT_REPO=https://github.com/you/go-rss-ui.git \
        GO_RSS_UI_SESSION_SECRET="$(openssl rand -hex 64)" \
        bash scripts/setup-ubuntu-server.sh --deploy
@@ -227,8 +227,8 @@ write_env_file() {
   local db_password="$GO_RSS_UI_DB_PASSWORD"
   local redis_password="$GO_RSS_UI_REDIS_PASSWORD"
 
-  # The bundled Compose stack still authenticates PostgreSQL and Redis.
-  # Generate unique credentials when deploying it without explicit passwords.
+  # Встроенная конфигурация Compose также требует аутентификацию PostgreSQL и Redis.
+  # При развёртывании без заданных паролей создать уникальные учётные данные.
   if uses_bundled_infra_compose; then
     db_password="${db_password:-$(openssl rand -hex 32)}"
     redis_password="${redis_password:-$(openssl rand -hex 32)}"

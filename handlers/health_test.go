@@ -1,4 +1,4 @@
-// This file tests the HTTP health endpoint and its response behavior.
+// Этот файл проверяет конечную точку проверки состояния HTTP и её ответы.
 package handlers
 
 import (
@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// TestHealth verifies the health endpoint returns a successful response.
-// Arguments:
-// t provides test assertions, cleanup hooks, and failure reporting.
+// TestHealth проверяет, что конечная точка состояния возвращает успешный ответ.
+// Параметры:
+// t предоставляет проверки, хуки очистки и отчёты об ошибках теста.
 func TestHealth(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 

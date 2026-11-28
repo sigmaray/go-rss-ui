@@ -1,17 +1,17 @@
-// This file executes read-only SQL queries and returns their columns and rows.
+// Этот файл выполняет SQL-запросы только для чтения и возвращает столбцы и строки результата.
 package services
 
 import "go-rss-ui/database"
 
-// SQLQueryResult contains the column names and rows returned by a SQL query.
+// SQLQueryResult содержит имена столбцов и строки, возвращённые SQL-запросом.
 type SQLQueryResult struct {
 	Columns []string
 	Rows    []map[string]interface{}
 }
 
-// RunSQLQuery executes a read-only query and returns its columns and rows.
-// Arguments:
-// sqlQuery is the read-only SQL statement to execute against the application database.
+// RunSQLQuery выполняет запрос только для чтения и возвращает его столбцы и строки.
+// Параметры:
+// sqlQuery — SQL-выражение только для чтения, выполняемое в базе данных приложения.
 func RunSQLQuery(sqlQuery string) (SQLQueryResult, error) {
 	ensurePrimaryDatabase()
 

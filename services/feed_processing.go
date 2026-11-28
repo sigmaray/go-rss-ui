@@ -1,4 +1,4 @@
-// This file fetches RSS feeds, stores or updates their entries, and runs the background fetch worker.
+// Этот файл загружает RSS-ленты, сохраняет и обновляет записи и запускает фоновый обработчик.
 package services
 
 import (
@@ -15,14 +15,14 @@ import (
 	"gorm.io/gorm"
 )
 
-// ProcessAllFeeds fetches all active feeds and returns item and error counts.
+// ProcessAllFeeds загружает все активные ленты и возвращает число записей и ошибок.
 func ProcessAllFeeds() (itemsCreated, itemsUpdated, errorsCount int) {
 	return ProcessFeedsWithFilter(true)
 }
 
-// ProcessFeedsWithFilter fetches active feeds, optionally including test feeds.
-// Arguments:
-// includeTest controls whether test feeds are included in feed processing.
+// ProcessFeedsWithFilter загружает активные ленты, при необходимости включая тестовые.
+// Параметры:
+// includeTest определяет, включать ли тестовые ленты в обработку.
 func ProcessFeedsWithFilter(includeTest bool) (itemsCreated, itemsUpdated, errorsCount int) {
 	ensurePrimaryDatabase()
 
@@ -44,9 +44,9 @@ func ProcessFeedsWithFilter(includeTest bool) (itemsCreated, itemsUpdated, error
 	return processFeeds(feeds)
 }
 
-// ProcessDueFeeds fetches feeds whose configured next-fetch time has arrived.
-// Arguments:
-// includeTest controls whether test feeds are included in feed processing.
+// ProcessDueFeeds загружает ленты, для которых наступило запланированное время загрузки.
+// Параметры:
+// includeTest определяет, включать ли тестовые ленты в обработку.
 func ProcessDueFeeds(includeTest bool) (itemsCreated, itemsUpdated, errorsCount int) {
 	ensurePrimaryDatabase()
 
@@ -75,9 +75,9 @@ func ProcessDueFeeds(includeTest bool) (itemsCreated, itemsUpdated, errorsCount 
 	return processFeeds(dueFeeds)
 }
 
-// processFeeds fetches the supplied feeds concurrently and totals their results.
-// Arguments:
-// feeds contains the feed records to process in this operation.
+// processFeeds параллельно загружает переданные ленты и суммирует результаты.
+// Параметры:
+// feeds содержит записи лент для обработки в этой операции.
 func processFeeds(feeds []models.Feed) (itemsCreated, itemsUpdated, errorsCount int) {
 	if len(feeds) == 0 {
 		return 0, 0, 0
@@ -116,7 +116,7 @@ func processFeeds(feeds []models.Feed) (itemsCreated, itemsUpdated, errorsCount 
 	return itemsCreated, itemsUpdated, errorsCount
 }
 
-// NextFeedFetchIntervalSeconds returns the shortest active feed interval.
+// NextFeedFetchIntervalSeconds возвращает наименьший интервал среди активных лент.
 func NextFeedFetchIntervalSeconds() int {
 	globalInterval := GetFeedFetchIntervalSeconds()
 
@@ -135,10 +135,10 @@ func NextFeedFetchIntervalSeconds() int {
 	return interval
 }
 
-// feedCheckIntervalSeconds selects a feed-specific interval or the global default.
-// Arguments:
-// feed is the record whose per-feed interval is checked before scheduling a fetch.
-// globalInterval is the application-wide fetch interval used when a feed has no override.
+// feedCheckIntervalSeconds выбирает индивидуальный интервал ленты или глобальное значение по умолчанию.
+// Параметры:
+// feed — запись ленты, для которой проверяется индивидуальный интервал перед планированием загрузки.
+// globalInterval — общий интервал загрузки, используемый, если для ленты не задан отдельный.
 func feedCheckIntervalSeconds(feed models.Feed, globalInterval int) int {
 	if feed.CheckIntervalSeconds == nil || *feed.CheckIntervalSeconds < 1 || *feed.CheckIntervalSeconds > models.MaxFeedCheckIntervalSeconds {
 		return globalInterval
@@ -146,9 +146,9 @@ func feedCheckIntervalSeconds(feed models.Feed, globalInterval int) int {
 	return *feed.CheckIntervalSeconds
 }
 
-// ProcessSingleFeed fetches one feed by ID and reports its item counts.
-// Arguments:
-// feedID identifies the feed whose entries should be fetched immediately.
+// ProcessSingleFeed загружает ленту по идентификатору и сообщает число записей.
+// Параметры:
+// feedID — идентификатор ленты, записи которой нужно загрузить немедленно.
 func ProcessSingleFeed(feedID uint) (itemsCreated, itemsUpdated int, err error) {
 	ensurePrimaryDatabase()
 
@@ -164,7 +164,7 @@ func ProcessSingleFeed(feedID uint) (itemsCreated, itemsUpdated int, err error) 
 	return itemsCreated, itemsUpdated, err
 }
 
-// StartBackgroundFeedFetcher runs the periodic worker that processes due feeds.
+// StartBackgroundFeedFetcher запускает периодический обработчик лент, ожидающих загрузки.
 func StartBackgroundFeedFetcher() {
 	app.Logger.Info().Msg("Starting background feed fetcher")
 	itemsCreated, itemsUpdated, errorsCount := ProcessAllFeeds()
@@ -199,9 +199,9 @@ func StartBackgroundFeedFetcher() {
 	}
 }
 
-// processFeed downloads, parses, and stores entries from one feed.
-// Arguments:
-// feed is the source record whose URL is fetched and whose status is updated.
+// processFeed загружает, разбирает и сохраняет записи одной ленты.
+// Параметры:
+// feed — запись источника, URL которой загружается и состояние которой обновляется.
 func processFeed(feed models.Feed) (itemsCreated, itemsUpdated, errorsCount int, err error) {
 	parsedFeed, err := gofeed.NewParser().ParseURL(feed.URL)
 	if err != nil {
@@ -214,10 +214,10 @@ func processFeed(feed models.Feed) (itemsCreated, itemsUpdated, errorsCount int,
 	return itemsCreated, itemsUpdated, errorsCount, nil
 }
 
-// processParsedFeed stores parsed entries and updates the feed's fetch metadata.
-// Arguments:
-// feed is the source record to update with metadata and entries from parsedFeed.
-// parsedFeed contains the feed metadata and entries that should be persisted.
+// processParsedFeed сохраняет разобранные записи и обновляет метаданные загрузки ленты.
+// Параметры:
+// feed — запись источника для обновления метаданными и записями из parsedFeed.
+// parsedFeed содержит метаданные ленты и записи для сохранения.
 func processParsedFeed(feed *models.Feed, parsedFeed *gofeed.Feed) (itemsCreated, itemsUpdated, errorsCount int) {
 	if err := updateFeedAfterSuccess(feed, parsedFeed); err != nil {
 		app.Logger.Error().Err(err).Str("feed_url", feed.URL).Msg("Error saving feed metadata")
@@ -250,10 +250,10 @@ func processParsedFeed(feed *models.Feed, parsedFeed *gofeed.Feed) (itemsCreated
 	return itemsCreated, itemsUpdated, errorsCount
 }
 
-// updateFeedAfterSuccess saves the successful fetch time and feed metadata.
-// Arguments:
-// feed is the source record whose title, description, and successful-fetch time are updated.
-// parsedFeed supplies the title and description saved to feed.
+// updateFeedAfterSuccess сохраняет время успешной загрузки и метаданные ленты.
+// Параметры:
+// feed — запись источника, в которой обновляются заголовок, описание и время успешной загрузки.
+// parsedFeed содержит заголовок и описание для сохранения в feed.
 func updateFeedAfterSuccess(feed *models.Feed, parsedFeed *gofeed.Feed) error {
 	if parsedFeed.Title != "" {
 		feed.Title = parsedFeed.Title
@@ -270,10 +270,10 @@ func updateFeedAfterSuccess(feed *models.Feed, parsedFeed *gofeed.Feed) error {
 	return database.DB.Save(feed).Error
 }
 
-// recordFeedFetchError records a failed fetch and updates the feed's error status.
-// Arguments:
-// feed is the source record whose failed-fetch status and error message are saved.
-// err is the error returned by the failed feed-fetch or parse operation.
+// recordFeedFetchError записывает ошибку загрузки и обновляет состояние ошибки ленты.
+// Параметры:
+// feed — запись источника, в которой сохраняются состояние загрузки и сообщение об ошибке.
+// err — ошибка, возникшая при неудачной загрузке или разборе ленты.
 func recordFeedFetchError(feed *models.Feed, err error) {
 	IncrementFeedFetchStats(false)
 
@@ -289,10 +289,10 @@ func recordFeedFetchError(feed *models.Feed, err error) {
 	AddLogEntry("error", feed.URL, fmt.Sprintf("Failed to fetch feed: %v", err))
 }
 
-// upsertFeedItem inserts a new feed entry or updates its existing database record.
-// Arguments:
-// feedID links the entry to its parent feed and scopes the duplicate-entry lookup.
-// item is the parsed entry to insert or update under feedID.
+// upsertFeedItem добавляет новую запись ленты или обновляет существующую запись в базе данных.
+// Параметры:
+// feedID связывает запись с родительской лентой и ограничивает область поиска дубликатов.
+// item — разобранная запись для добавления или обновления в feedID.
 func upsertFeedItem(feedID uint, item *gofeed.Item) (created, updated bool, err error) {
 	guid := item.GUID
 	if guid == "" {
@@ -347,9 +347,9 @@ func upsertFeedItem(feedID uint, item *gofeed.Item) (created, updated bool, err 
 	}
 }
 
-// getItemContent chooses and sanitizes the best available entry content.
-// Arguments:
-// item supplies the content and description candidates for the stored item body.
+// getItemContent выбирает и очищает наиболее подходящее содержимое записи.
+// Параметры:
+// item содержит варианты содержимого и описания для тела сохраняемой записи.
 func getItemContent(item *gofeed.Item) string {
 	if item.Content != "" {
 		return item.Content
@@ -357,9 +357,9 @@ func getItemContent(item *gofeed.Item) string {
 	return item.Description
 }
 
-// getItemAuthor returns the entry author name or an empty string if unavailable.
-// Arguments:
-// item supplies the author fields used to determine the stored item's author name.
+// getItemAuthor возвращает имя автора записи или пустую строку, если имя недоступно.
+// Параметры:
+// item содержит поля автора, используемые для определения имени автора записи.
 func getItemAuthor(item *gofeed.Item) string {
 	if item.Author != nil && item.Author.Name != "" {
 		return item.Author.Name

@@ -15,7 +15,7 @@ describe('Admin Panel', () => {
 
   it('should display users section', () => {
     cy.visit('/admin')
-    // Check for users table or users content
+    // Проверить наличие таблицы или содержимого пользователей.
     cy.get('table').should('be.visible')
     cy.get('thead tr').should('contain', 'Username')
   })

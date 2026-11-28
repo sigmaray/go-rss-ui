@@ -1,7 +1,7 @@
-// This file is the application entry point; it loads configuration and starts a CLI command or HTTP server.
+// Этот файл — точка входа приложения: загружает настройки и запускает CLI-команду или HTTP-сервер.
 // @title           Go RSS UI API
 // @version         1.0
-// @description     REST API for RSS feed management application
+// @description     REST API приложения для управления RSS-лентами
 // @host            localhost:8082
 // @BasePath        /api/v1
 // @securityDefinitions.apikey CookieAuth
@@ -16,7 +16,7 @@ import (
 	"go-rss-ui/services"
 )
 
-// main loads configuration and starts the CLI or HTTP server.
+// main загружает настройки и запускает CLI или HTTP-сервер.
 func main() {
 	config.Load()
 	app.InitLogger()
