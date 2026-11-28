@@ -1,3 +1,4 @@
+// This file defines the database models for users, feeds, feed items, and application settings.
 package models
 
 import (

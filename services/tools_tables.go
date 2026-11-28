@@ -1,3 +1,4 @@
+// This file clears application data tables for test and maintenance operations.
 package services
 
 import (

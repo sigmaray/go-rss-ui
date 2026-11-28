@@ -1,3 +1,4 @@
+// This file tests command-layer operations for feeds and user accounts.
 package commands_test
 
 import (

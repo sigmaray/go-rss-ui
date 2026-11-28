@@ -1,3 +1,4 @@
+// This file defines middleware that protects authenticated REST API routes.
 package api
 
 import (

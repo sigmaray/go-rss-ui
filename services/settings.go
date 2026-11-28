@@ -1,3 +1,4 @@
+// This file reads and updates feed-fetch settings and signals schedule changes to the background worker.
 package services
 
 import (

@@ -1,3 +1,4 @@
+// This file provides the Cypress-only tools page and test-mode access check.
 package handlers
 
 import (

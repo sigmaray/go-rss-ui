@@ -1,3 +1,4 @@
+// This file implements Cypress-only endpoints for seeding users and creating a test session.
 package handlers
 
 import (

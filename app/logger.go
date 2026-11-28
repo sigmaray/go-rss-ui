@@ -1,3 +1,4 @@
+// This file initializes the application logger and writes structured logs to stdout and Redis.
 package app
 
 import (

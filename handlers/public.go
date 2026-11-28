@@ -1,3 +1,4 @@
+// This file handles public pages and endpoints for home-page items, feeds, and test fixtures.
 package handlers
 
 import (

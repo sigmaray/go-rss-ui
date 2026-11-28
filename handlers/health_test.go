@@ -1,3 +1,4 @@
+// This file tests the HTTP health endpoint and its response behavior.
 package handlers
 
 import (

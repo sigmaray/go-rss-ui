@@ -1,3 +1,4 @@
+// This file renders and updates the global feed-fetch settings page.
 package handlers
 
 import (

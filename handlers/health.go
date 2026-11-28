@@ -1,3 +1,4 @@
+// This file implements the HTTP health endpoint used to check whether the server is running.
 package handlers
 
 import (

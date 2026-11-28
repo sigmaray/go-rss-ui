@@ -1,3 +1,4 @@
+// This file registers the REST API and Swagger routes on the Gin engine.
 package api
 
 import (

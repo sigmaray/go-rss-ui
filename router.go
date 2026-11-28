@@ -1,3 +1,4 @@
+// This file builds the main web router and registers middleware and application routes.
 package main
 
 import (
@@ -12,6 +13,7 @@ import (
 	"go-rss-ui/handlers"
 )
 
+// setupRouter creates the Gin engine and registers application routes and middleware.
 func setupRouter() *gin.Engine {
 	router := gin.Default()
 

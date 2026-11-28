@@ -1,3 +1,4 @@
+// This file executes read-only SQL queries and returns their columns and rows.
 package services
 
 import "go-rss-ui/database"

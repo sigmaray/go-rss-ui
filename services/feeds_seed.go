@@ -1,3 +1,4 @@
+// This file provides default feed data and services for seeding and activating feeds.
 package services
 
 import (

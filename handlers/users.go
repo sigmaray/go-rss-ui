@@ -1,3 +1,4 @@
+// This file handles admin pages and actions for listing, creating, editing, and deleting users.
 package handlers
 
 import (

@@ -1,3 +1,4 @@
+// This file defines JSON request and response types and maps database models to API responses.
 package api
 
 import (

@@ -1,3 +1,4 @@
+// This file implements Cypress-only endpoints for clearing application tables.
 package handlers
 
 import (

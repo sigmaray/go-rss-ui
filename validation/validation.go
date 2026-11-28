@@ -1,3 +1,4 @@
+// This file defines request validation rules and sanitizes HTML imported from feeds.
 package validation
 
 import (

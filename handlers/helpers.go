@@ -1,3 +1,4 @@
+// This file contains shared web-handler helpers for template data, pagination, sessions, and flash messages.
 package handlers
 
 import (

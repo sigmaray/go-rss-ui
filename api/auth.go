@@ -1,3 +1,4 @@
+// This file implements the REST API login and logout endpoints.
 package api
 
 import (

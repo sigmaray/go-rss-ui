@@ -1,3 +1,4 @@
+// This file configures Goose and runs database migration operations using embedded migration files.
 package database
 
 import (

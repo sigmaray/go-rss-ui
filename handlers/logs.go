@@ -1,3 +1,4 @@
+// This file renders feed-fetch logs, structured application logs, and activity charts.
 package handlers
 
 import (

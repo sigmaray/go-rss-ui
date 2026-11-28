@@ -1,3 +1,4 @@
+// This file implements Cypress-only endpoints for changing the active state of feeds.
 package handlers
 
 import (

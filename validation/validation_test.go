@@ -1,3 +1,4 @@
+// This file tests validation rules for user creation input.
 package validation_test
 
 import (

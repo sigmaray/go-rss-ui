@@ -1,3 +1,4 @@
+// This file handles admin pages and actions for viewing, fetching, and deleting feed items.
 package handlers
 
 import (

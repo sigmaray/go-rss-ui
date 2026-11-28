@@ -1,3 +1,4 @@
+// This file stores feed-fetch logs and activity counters in Redis and reads them for the UI.
 package services
 
 import (

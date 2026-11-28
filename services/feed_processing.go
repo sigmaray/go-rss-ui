@@ -1,3 +1,4 @@
+// This file fetches RSS feeds, stores or updates their entries, and runs the background fetch worker.
 package services
 
 import (

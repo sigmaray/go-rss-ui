@@ -1,3 +1,4 @@
+// This file handles web login, logout, and session authentication requests.
 package handlers
 
 import (

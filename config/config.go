@@ -1,3 +1,4 @@
+// This file loads application configuration from environment variables and provides typed settings.
 package config
 
 import (

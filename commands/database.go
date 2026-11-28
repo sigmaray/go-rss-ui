@@ -1,3 +1,4 @@
+// This file provides command-line operations for database creation, migrations, and schema dumps.
 package commands
 
 import (

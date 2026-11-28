@@ -1,3 +1,4 @@
+// This file provides interactive command-line operations for user accounts.
 package commands
 
 import (

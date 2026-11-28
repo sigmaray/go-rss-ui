@@ -1,3 +1,4 @@
+// This file reads SQL input and runs the command-line SQL query operation.
 package commands
 
 import (

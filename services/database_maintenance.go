@@ -1,3 +1,4 @@
+// This file provides database maintenance operations such as migrations, table cleanup, and schema dumps.
 package services
 
 import (

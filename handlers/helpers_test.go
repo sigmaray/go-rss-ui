@@ -1,3 +1,4 @@
+// This file tests shared handler helpers for database errors and pagination.
 package handlers
 
 import (

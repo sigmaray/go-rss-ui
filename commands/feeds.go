@@ -1,3 +1,4 @@
+// This file provides command-line operations for seeding, fetching, and enabling or disabling feeds.
 package commands
 
 import (

@@ -1,3 +1,4 @@
+// This file implements Cypress-only endpoints for database setup, migrations, and schema dumps.
 package handlers
 
 import (

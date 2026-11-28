@@ -1,3 +1,4 @@
+// This file tests user model password hashing and password verification behavior.
 package models_test
 
 import (

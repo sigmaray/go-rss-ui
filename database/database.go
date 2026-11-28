@@ -1,3 +1,4 @@
+// This file opens the application database and prepares it for use by the application.
 package database
 
 import (

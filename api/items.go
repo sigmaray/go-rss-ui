@@ -1,3 +1,4 @@
+// This file implements REST API endpoints for listing and retrieving feed items.
 package api
 
 import (

@@ -1,3 +1,4 @@
+// This file builds database connection settings and provides helpers for administrative SQL access.
 package services
 
 import (

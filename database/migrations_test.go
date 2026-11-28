@@ -1,3 +1,4 @@
+// This file tests that database migration files are embedded in the application.
 package database
 
 import (

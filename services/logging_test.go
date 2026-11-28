@@ -1,3 +1,4 @@
+// This file tests feed-fetch logging and Redis-backed activity statistics.
 package services
 
 import (

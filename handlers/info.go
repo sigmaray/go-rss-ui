@@ -1,3 +1,4 @@
+// This file renders administrator runtime information and handles database schema downloads.
 package handlers
 
 import (

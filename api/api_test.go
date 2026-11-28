@@ -1,3 +1,4 @@
+// This file tests the REST API routes, authentication, validation, and CRUD behavior with an isolated database.
 package api_test
 
 import (

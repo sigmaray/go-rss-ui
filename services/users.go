@@ -1,3 +1,4 @@
+// This file provides user-account creation, cleanup, and default administrator setup.
 package services
 
 import (

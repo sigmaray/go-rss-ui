@@ -1,3 +1,4 @@
+// This file contains shared REST API helpers for request IDs, validation errors, and database errors.
 package api
 
 import (

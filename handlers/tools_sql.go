@@ -1,3 +1,4 @@
+// This file implements the Cypress-only endpoint for executing SQL statements.
 package handlers
 
 import (

@@ -1,3 +1,4 @@
+// This file defines web middleware for authentication and shared template context.
 package handlers
 
 import (
