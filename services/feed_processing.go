@@ -15,33 +15,51 @@ import (
 	"gorm.io/gorm"
 )
 
+const feedProcessingBatchSize = 100
+
 // ProcessAllFeeds fetches all active feeds and returns item and error counts.
 func ProcessAllFeeds() (itemsCreated, itemsUpdated, errorsCount int) {
-	return ProcessFeedsWithFilter(true)
+	itemsCreated, itemsUpdated, errorsCount, _ = ProcessAllFeedsWithCount()
+	return itemsCreated, itemsUpdated, errorsCount
+}
+
+// ProcessAllFeedsWithCount fetches active feeds and returns the number selected for processing.
+func ProcessAllFeedsWithCount() (itemsCreated, itemsUpdated, errorsCount, feedsCount int) {
+	return processFeedsWithFilterAndCount(true)
 }
 
 // ProcessFeedsWithFilter fetches active feeds, optionally including test feeds.
 // Arguments:
 // includeTest controls whether test feeds are included in feed processing.
 func ProcessFeedsWithFilter(includeTest bool) (itemsCreated, itemsUpdated, errorsCount int) {
+	itemsCreated, itemsUpdated, errorsCount, _ = processFeedsWithFilterAndCount(includeTest)
+	return itemsCreated, itemsUpdated, errorsCount
+}
+
+// processFeedsWithFilterAndCount processes active feeds in bounded batches and reports how many were selected.
+// Arguments:
+// includeTest controls whether test feeds are included in feed processing.
+func processFeedsWithFilterAndCount(includeTest bool) (itemsCreated, itemsUpdated, errorsCount, feedsCount int) {
 	ensurePrimaryDatabase()
 
-	var feeds []models.Feed
 	query := database.DB.Where("active = ?", true)
-	if includeTest {
-		query = query.Find(&feeds)
-	} else {
-		query = query.Where("url NOT LIKE ?", "%/test_feeds/%").Find(&feeds)
+	if !includeTest {
+		query = query.Where("url NOT LIKE ?", "%/test_feeds/%")
 	}
-	if query.Error != nil {
-		app.Logger.Error().Err(query.Error).Msg("Failed to load feeds for fetch")
-		return 0, 0, 1
+	var feeds []models.Feed
+	err := query.FindInBatches(&feeds, feedProcessingBatchSize, func(_ *gorm.DB, _ int) error {
+		feedsCount += len(feeds)
+		created, updated, failures := processFeeds(feeds)
+		itemsCreated += created
+		itemsUpdated += updated
+		errorsCount += failures
+		return nil
+	}).Error
+	if err != nil {
+		app.Logger.Error().Err(err).Msg("Failed to load feeds for fetch")
+		errorsCount++
 	}
-
-	if len(feeds) == 0 {
-		return 0, 0, 0
-	}
-	return processFeeds(feeds)
+	return itemsCreated, itemsUpdated, errorsCount, feedsCount
 }
 
 // ProcessDueFeeds fetches feeds whose configured next-fetch time has arrived.
@@ -50,29 +68,35 @@ func ProcessFeedsWithFilter(includeTest bool) (itemsCreated, itemsUpdated, error
 func ProcessDueFeeds(includeTest bool) (itemsCreated, itemsUpdated, errorsCount int) {
 	ensurePrimaryDatabase()
 
-	var feeds []models.Feed
 	query := database.DB.Where("active = ?", true)
 	if !includeTest {
 		query = query.Where("url NOT LIKE ?", "%/test_feeds/%")
 	}
-	if err := query.Find(&feeds).Error; err != nil {
-		app.Logger.Error().Err(err).Msg("Failed to load feeds for scheduled fetch")
-		return 0, 0, 1
-	}
-
 	now := time.Now()
 	globalInterval := GetFeedFetchIntervalSeconds()
-	dueFeeds := make([]models.Feed, 0, len(feeds))
-	for _, feed := range feeds {
-		lastAttempt := feed.LastSuccessfullyFetchedAt
-		if feed.LastErrorAt != nil && (lastAttempt == nil || feed.LastErrorAt.After(*lastAttempt)) {
-			lastAttempt = feed.LastErrorAt
+	var feeds []models.Feed
+	err := query.FindInBatches(&feeds, feedProcessingBatchSize, func(_ *gorm.DB, _ int) error {
+		dueFeeds := make([]models.Feed, 0, len(feeds))
+		for _, feed := range feeds {
+			lastAttempt := feed.LastSuccessfullyFetchedAt
+			if feed.LastErrorAt != nil && (lastAttempt == nil || feed.LastErrorAt.After(*lastAttempt)) {
+				lastAttempt = feed.LastErrorAt
+			}
+			if lastAttempt == nil || now.Sub(*lastAttempt) >= time.Duration(feedCheckIntervalSeconds(feed, globalInterval))*time.Second {
+				dueFeeds = append(dueFeeds, feed)
+			}
 		}
-		if lastAttempt == nil || now.Sub(*lastAttempt) >= time.Duration(feedCheckIntervalSeconds(feed, globalInterval))*time.Second {
-			dueFeeds = append(dueFeeds, feed)
-		}
+		created, updated, failures := processFeeds(dueFeeds)
+		itemsCreated += created
+		itemsUpdated += updated
+		errorsCount += failures
+		return nil
+	}).Error
+	if err != nil {
+		app.Logger.Error().Err(err).Msg("Failed to load feeds for scheduled fetch")
+		errorsCount++
 	}
-	return processFeeds(dueFeeds)
+	return itemsCreated, itemsUpdated, errorsCount
 }
 
 // processFeeds fetches the supplied feeds concurrently and totals their results.

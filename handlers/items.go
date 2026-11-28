@@ -102,20 +102,16 @@ func DeleteAllItems(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/items")
 }
 
-// FetchFeedItems immediately fetches and updates items for one feed.
+// FetchFeedItems immediately fetches and updates items for all active feeds.
 func FetchFeedItems(c *gin.Context) {
 	session := sessions.Default(c)
-	var feeds []models.Feed
-	database.DB.Find(&feeds)
-
-	if len(feeds) == 0 {
+	itemsCreated, itemsUpdated, errors, feedsCount := services.ProcessAllFeedsWithCount()
+	if feedsCount == 0 {
 		addFlashError(session, "No feeds available")
 		saveSession(session)
 		c.Redirect(http.StatusFound, "/admin/items")
 		return
 	}
-
-	itemsCreated, itemsUpdated, errors := services.ProcessAllFeeds()
 
 	successMsg := fmt.Sprintf("Fetched items: %d created, %d updated", itemsCreated, itemsUpdated)
 	if errors > 0 {

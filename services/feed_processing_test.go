@@ -2,6 +2,7 @@
 package services
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -82,7 +83,16 @@ func TestProcessDueFeedsUsesPerFeedSchedule(t *testing.T) {
 	shortInterval := 5
 	recentInterval := 60
 	require.NoError(t, database.DB.Create(&models.AppSettings{ID: 1, FeedFetchIntervalSeconds: 60}).Error)
-	require.NoError(t, database.DB.Create(&models.Feed{URL: feedServer.URL + "/recent", Active: true, CheckIntervalSeconds: &recentInterval, LastSuccessfullyFetchedAt: &recent}).Error)
+	recentFeeds := make([]models.Feed, feedProcessingBatchSize)
+	for i := range recentFeeds {
+		recentFeeds[i] = models.Feed{
+			URL:                       fmt.Sprintf("%s/recent/%d", feedServer.URL, i),
+			Active:                    true,
+			CheckIntervalSeconds:      &recentInterval,
+			LastSuccessfullyFetchedAt: &recent,
+		}
+	}
+	require.NoError(t, database.DB.CreateInBatches(&recentFeeds, 50).Error)
 	require.NoError(t, database.DB.Create(&models.Feed{URL: feedServer.URL + "/short", Active: true, CheckIntervalSeconds: &shortInterval, LastSuccessfullyFetchedAt: &recent}).Error)
 
 	created, updated, failures := ProcessDueFeeds(false)
