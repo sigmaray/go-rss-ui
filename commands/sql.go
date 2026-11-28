@@ -10,6 +10,7 @@ import (
 	"go-rss-ui/services"
 )
 
+// CommandExecuteSQL runs a SQL query supplied on the command line or interactively.
 func CommandExecuteSQL() {
 	sqlQuery := readSQLQueryFromInput()
 	if strings.TrimSpace(sqlQuery) == "" {
@@ -24,6 +25,7 @@ func CommandExecuteSQL() {
 	printSQLQueryResult(result)
 }
 
+// readSQLQueryFromInput reads a SQL query from command arguments or standard input.
 func readSQLQueryFromInput() string {
 	if len(os.Args) > 2 {
 		return strings.Join(os.Args[2:], " ")
@@ -50,6 +52,9 @@ func readSQLQueryFromInput() string {
 	return strings.Join(lines, " ")
 }
 
+// printSQLQueryResult prints query columns and rows in a readable table.
+// Arguments:
+// result contains the SQL query columns and rows to print.
 func printSQLQueryResult(result services.SQLQueryResult) {
 	if len(result.Columns) == 0 {
 		fmt.Println("\nQuery executed successfully (no rows returned).")

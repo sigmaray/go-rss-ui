@@ -6,19 +6,23 @@ import (
 	"go-rss-ui/models"
 )
 
+// ErrorResponse is the JSON shape used for API errors.
 type ErrorResponse struct {
 	Error string `json:"error" example:"resource not found"`
 }
 
+// LoginRequest contains the credentials submitted to the login endpoint.
 type LoginRequest struct {
 	Username string `json:"username" binding:"required" example:"admin"`
 	Password string `json:"password" binding:"required" example:"password"`
 }
 
+// MessageResponse contains a human-readable API status message.
 type MessageResponse struct {
 	Message string `json:"message" example:"logged out"`
 }
 
+// UserResponse exposes a user account without its password hash.
 type UserResponse struct {
 	ID        uint      `json:"id" example:"1"`
 	Username  string    `json:"username" example:"admin"`
@@ -26,6 +30,7 @@ type UserResponse struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// FeedResponse exposes an RSS feed and its fetch status.
 type FeedResponse struct {
 	ID                        uint       `json:"id" example:"1"`
 	URL                       string     `json:"url" example:"https://example.com/feed.xml"`
@@ -38,6 +43,7 @@ type FeedResponse struct {
 	UpdatedAt                 time.Time  `json:"updated_at"`
 }
 
+// ItemResponse exposes a feed item and optionally its parent feed.
 type ItemResponse struct {
 	ID          uint         `json:"id" example:"1"`
 	FeedID      uint         `json:"feed_id" example:"1"`
@@ -53,12 +59,14 @@ type ItemResponse struct {
 	Feed        *FeedSummary `json:"feed,omitempty"`
 }
 
+// FeedSummary contains the feed fields embedded in an item response.
 type FeedSummary struct {
 	ID    uint   `json:"id" example:"1"`
 	URL   string `json:"url" example:"https://example.com/feed.xml"`
 	Title string `json:"title" example:"Example Feed"`
 }
 
+// PaginatedUsersResponse contains a page of users and pagination metadata.
 type PaginatedUsersResponse struct {
 	Page       int64          `json:"page" example:"1"`
 	TotalPages int64          `json:"total_pages" example:"1"`
@@ -66,6 +74,7 @@ type PaginatedUsersResponse struct {
 	Items      []UserResponse `json:"items"`
 }
 
+// PaginatedFeedsResponse contains a page of feeds and pagination metadata.
 type PaginatedFeedsResponse struct {
 	Page       int64          `json:"page" example:"1"`
 	TotalPages int64          `json:"total_pages" example:"1"`
@@ -73,6 +82,7 @@ type PaginatedFeedsResponse struct {
 	Items      []FeedResponse `json:"items"`
 }
 
+// PaginatedItemsResponse contains a page of items and pagination metadata.
 type PaginatedItemsResponse struct {
 	Page       int64          `json:"page" example:"1"`
 	TotalPages int64          `json:"total_pages" example:"1"`
@@ -80,11 +90,15 @@ type PaginatedItemsResponse struct {
 	Items      []ItemResponse `json:"items"`
 }
 
+// FetchFeedResponse reports the result of manually fetching a feed.
 type FetchFeedResponse struct {
 	ItemsCreated int `json:"items_created" example:"5"`
 	ItemsUpdated int `json:"items_updated" example:"2"`
 }
 
+// toUserResponse maps a database user to its public API representation.
+// Arguments:
+// user is the database account whose public fields are copied into the API response.
 func toUserResponse(user models.User) UserResponse {
 	return UserResponse{
 		ID:        user.ID,
@@ -94,6 +108,9 @@ func toUserResponse(user models.User) UserResponse {
 	}
 }
 
+// toFeedResponse maps a database feed to its API representation.
+// Arguments:
+// feed is the database feed whose fields are copied into the API response.
 func toFeedResponse(feed models.Feed) FeedResponse {
 	return FeedResponse{
 		ID:                        feed.ID,
@@ -108,6 +125,10 @@ func toFeedResponse(feed models.Feed) FeedResponse {
 	}
 }
 
+// toItemResponse maps a database item to its API representation.
+// Arguments:
+// item is the database entry whose fields are copied into the API response.
+// includeFeed controls whether the parent feed summary is included in the item response.
 func toItemResponse(item models.Item, includeFeed bool) ItemResponse {
 	resp := ItemResponse{
 		ID:          item.ID,

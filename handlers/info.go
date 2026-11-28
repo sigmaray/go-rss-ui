@@ -18,12 +18,14 @@ import (
 )
 
 // EnvVarInfo contains information about an environment variable
+// EnvVarInfo describes an environment setting shown on the application info page.
 type EnvVarInfo struct {
 	Name        string
 	Value       string
 	Description string
 }
 
+// ShowInfo renders application settings and runtime information for administrators.
 func ShowInfo(c *gin.Context) {
 	// Get statistics
 	var feedsCount int64
@@ -147,6 +149,7 @@ func ShowInfo(c *gin.Context) {
 	c.HTML(http.StatusOK, "info.html", data)
 }
 
+// DumpDBStructureAdmin creates and serves a database schema dump to an administrator.
 func DumpDBStructureAdmin(c *gin.Context) {
 	session := sessions.Default(c)
 
@@ -163,7 +166,9 @@ func DumpDBStructureAdmin(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/info")
 }
 
-// maskPassword masks password in connection strings
+// maskPassword hides credentials in a database or Redis connection value.
+// Arguments:
+// value is the connection string whose password must be hidden before display.
 func maskPassword(value string) string {
 	if value == "" {
 		return "(not set)"
@@ -214,6 +219,10 @@ func maskPassword(value string) string {
 }
 
 // getEnvValueOrDefault returns the value or default string
+// getEnvValueOrDefault returns an environment value or its configured fallback.
+// Arguments:
+// key is the environment variable or setting name to look up.
+// defaultValue is the fallback returned when the requested setting is unset or empty.
 func getEnvValueOrDefault(key, defaultValue string) string {
 	value := os.Getenv(key)
 	if value == "" {

@@ -9,6 +9,7 @@ import (
 	"go-rss-ui/models"
 )
 
+// APIAuthRequired rejects API requests without a valid authenticated session.
 func APIAuthRequired() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		session := sessions.Default(c)

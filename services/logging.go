@@ -19,6 +19,7 @@ const (
 )
 
 // LogEntry represents a single log entry
+// LogEntry records the result of one RSS feed fetch.
 type LogEntry struct {
 	Timestamp time.Time `json:"timestamp"`
 	Type      string    `json:"type"` // "success" or "error"
@@ -28,6 +29,11 @@ type LogEntry struct {
 
 // AddLogEntry adds a log entry to Redis storage
 // Maintains maximum of 1000 entries by removing oldest entries
+// AddLogEntry stores a feed-fetch result in Redis when Redis is available.
+// Arguments:
+// logType identifies whether the feed-fetch result is a success or an error.
+// feedURL is the address of the RSS or Atom source to store or fetch.
+// message is the human-readable status text to store or display.
 func AddLogEntry(logType, feedURL, message string) {
 	if app.RedisClient == nil {
 		// If Redis is not available, skip logging
@@ -57,6 +63,7 @@ func AddLogEntry(logType, feedURL, message string) {
 }
 
 // GetLogEntries returns all log entries from Redis
+// GetLogEntries returns the most recent feed-fetch results from Redis.
 func GetLogEntries() []LogEntry {
 	var entries []LogEntry
 
@@ -89,6 +96,7 @@ func GetLogEntries() []LogEntry {
 }
 
 // IncrementItemsCreatedStats increments the counter for items created in the current hour
+// IncrementItemsCreatedStats updates hourly and daily item-creation counters.
 func IncrementItemsCreatedStats() {
 	if app.RedisClient == nil {
 		return
@@ -111,6 +119,7 @@ func IncrementItemsCreatedStats() {
 
 // GetItemsCreatedStats returns statistics for items created in the last 24 hours
 // Returns a map where key is hour (format: "YYYY-MM-DD HH:00") and value is count
+// GetItemsCreatedStats returns item-creation counts for each of the last 24 hours.
 func GetItemsCreatedStats() map[string]int64 {
 	stats := make(map[string]int64)
 
@@ -138,6 +147,7 @@ func GetItemsCreatedStats() map[string]int64 {
 
 // GetItemsCreatedDailyStats returns statistics for items created in the last 30 days.
 // Returns a map where key is day (format: "YYYY-MM-DD") and value is count.
+// GetItemsCreatedDailyStats returns item-creation counts for the last 30 days.
 func GetItemsCreatedDailyStats() map[string]int64 {
 	stats := make(map[string]int64)
 
@@ -160,6 +170,7 @@ func GetItemsCreatedDailyStats() map[string]int64 {
 }
 
 // GetItemsCreatedDailyChartData returns labels and counts for the daily items chart (last 30 days).
+// GetItemsCreatedDailyChartData returns date labels and counts for the daily chart.
 func GetItemsCreatedDailyChartData() (labels []string, data []int64) {
 	stats := GetItemsCreatedDailyStats()
 	now := time.Now()
@@ -167,7 +178,7 @@ func GetItemsCreatedDailyChartData() (labels []string, data []int64) {
 	data = make([]int64, itemsCreatedDailyDays)
 
 	for i := 0; i < itemsCreatedDailyDays; i++ {
-		dayTime := now.AddDate(0, 0, -(itemsCreatedDailyDays-1-i))
+		dayTime := now.AddDate(0, 0, -(itemsCreatedDailyDays - 1 - i))
 		dayLabel := dayTime.Format("2006-01-02")
 		labels[i] = dayLabel
 		if count, ok := stats[dayLabel]; ok {
@@ -179,6 +190,9 @@ func GetItemsCreatedDailyChartData() (labels []string, data []int64) {
 }
 
 // IncrementFeedFetchStats increments the counter for successful or failed feed fetches in the current hour
+// IncrementFeedFetchStats increments the hourly success or error counter.
+// Arguments:
+// success indicates whether the fetch succeeded, selecting the corresponding counter.
 func IncrementFeedFetchStats(success bool) {
 	if app.RedisClient == nil {
 		return
@@ -197,6 +211,7 @@ func IncrementFeedFetchStats(success bool) {
 
 // GetFeedFetchStats returns successful and failed feed fetch counts for the last 24 hours.
 // Map keys use format "YYYY-MM-DD HH:00".
+// GetFeedFetchStats returns hourly successful and failed fetch counts for 24 hours.
 func GetFeedFetchStats() (successStats, errorStats map[string]int64) {
 	successStats = make(map[string]int64)
 	errorStats = make(map[string]int64)

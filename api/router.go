@@ -7,6 +7,8 @@ import (
 )
 
 // RegisterRoutes mounts REST API and Swagger UI on the router.
+// Arguments:
+// router is the Gin engine on which the API and Swagger routes are registered.
 func RegisterRoutes(router *gin.Engine) {
 	v1 := router.Group("/api/v1")
 	{

@@ -1088,6 +1088,7 @@ var SwaggerInfo = &swag.Spec{
 	RightDelim:       "}}",
 }
 
+// init registers the generated Swagger documentation with the Swagger runtime.
 func init() {
 	swag.Register(SwaggerInfo.InstanceName(), SwaggerInfo)
 }

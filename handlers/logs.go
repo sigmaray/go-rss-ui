@@ -24,6 +24,7 @@ type ZerologEntry struct {
 	RawJSON string                 `json:"-"`
 }
 
+// ShowLogs renders recent RSS feed fetch results.
 func ShowLogs(c *gin.Context) {
 	entries := services.GetLogEntries()
 	// Redis LPUSH adds to the left, so LRANGE 0 999 returns newest first
@@ -36,6 +37,7 @@ func ShowLogs(c *gin.Context) {
 	c.HTML(http.StatusOK, "logs.html", data)
 }
 
+// ShowZerolog renders structured application logs, optionally filtered by level.
 func ShowZerolog(c *gin.Context) {
 	var entries []ZerologEntry
 
@@ -97,6 +99,7 @@ func ShowZerolog(c *gin.Context) {
 	c.HTML(http.StatusOK, "zerolog.html", data)
 }
 
+// ShowChart renders feed-fetch and item-creation statistics.
 func ShowChart(c *gin.Context) {
 	itemsStats := services.GetItemsCreatedStats()
 	dailyLabels, itemsDailyData := services.GetItemsCreatedDailyChartData()

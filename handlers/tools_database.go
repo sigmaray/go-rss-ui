@@ -10,6 +10,7 @@ import (
 	"go-rss-ui/services"
 )
 
+// DropDB drops the application database in Cypress test mode.
 func DropDB(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -30,6 +31,7 @@ func DropDB(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
+// DropAllTables clears application tables in Cypress test mode.
 func DropAllTables(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -66,6 +68,7 @@ func DropAllTables(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
+// CreateDB creates the application database in Cypress test mode.
 func CreateDB(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -92,6 +95,7 @@ func CreateDB(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
+// Migrate applies pending database migrations in Cypress test mode.
 func Migrate(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -110,6 +114,7 @@ func Migrate(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
+// DumpDBStructure returns a schema dump in Cypress test mode.
 func DumpDBStructure(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return

@@ -9,14 +9,18 @@ import (
 	"go-rss-ui/services"
 )
 
+// DisableAllFeeds marks every feed inactive in Cypress test mode.
 func DisableAllFeeds(c *gin.Context) {
 	setAllFeedsActive(c, false)
 }
 
+// EnableAllFeeds marks every feed active in Cypress test mode.
 func EnableAllFeeds(c *gin.Context) {
 	setAllFeedsActive(c, true)
 }
 
+// setAllFeedsActive updates the active state of every feed for a test request.
+// active is the state to apply: true enables feeds and false disables them.
 func setAllFeedsActive(c *gin.Context, active bool) {
 	if !requireCypressMode(c) {
 		return

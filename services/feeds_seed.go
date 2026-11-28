@@ -8,12 +8,14 @@ import (
 	"gorm.io/gorm"
 )
 
+// SeedFeedsResult reports how many feeds were added, skipped, or failed.
 type SeedFeedsResult struct {
 	Created int
 	Existed int
 	Errors  int
 }
 
+// DefaultFeedURLs returns the built-in list of RSS feed URLs.
 func DefaultFeedURLs() []string {
 	return []string{
 		"https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
@@ -42,10 +44,14 @@ func DefaultFeedURLs() []string {
 	}
 }
 
+// SeedFeeds inserts the built-in feeds and returns an operation summary.
 func SeedFeeds() SeedFeedsResult {
 	return SeedFeedsWithURLs(DefaultFeedURLs())
 }
 
+// SeedFeedsWithURLs inserts the supplied feed URLs and returns an operation summary.
+// Arguments:
+// feedURLs contains the source URLs to add to the database.
 func SeedFeedsWithURLs(feedURLs []string) SeedFeedsResult {
 	ensurePrimaryDatabase()
 
@@ -75,6 +81,9 @@ func SeedFeedsWithURLs(feedURLs []string) SeedFeedsResult {
 	return result
 }
 
+// SetAllFeedsActive sets the active state of every feed and returns the affected count.
+// Arguments:
+// active is the state to apply: true enables feeds and false disables them.
 func SetAllFeedsActive(active bool) (int64, error) {
 	ensurePrimaryDatabase()
 

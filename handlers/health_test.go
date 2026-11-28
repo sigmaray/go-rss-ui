@@ -9,6 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// TestHealth verifies the health endpoint returns a successful response.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestHealth(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 

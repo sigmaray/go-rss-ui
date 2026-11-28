@@ -8,6 +8,9 @@ import (
 	"go-rss-ui/validation"
 )
 
+// TestUserInputCreate verifies required fields and validation rules for new users.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestUserInputCreate(t *testing.T) {
 	tests := []struct {
 		name        string

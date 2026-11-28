@@ -45,6 +45,7 @@ func ItemsIndex(c *gin.Context) {
 	c.HTML(http.StatusOK, "items/index.html", data)
 }
 
+// ShowItem renders the detail page for a single feed item.
 func ShowItem(c *gin.Context) {
 	id := c.Param("id")
 
@@ -85,6 +86,7 @@ func ShowItem(c *gin.Context) {
 	c.HTML(http.StatusOK, "items/show.html", data)
 }
 
+// DeleteAllItems removes all feed items from the database.
 func DeleteAllItems(c *gin.Context) {
 	session := sessions.Default(c)
 	result := database.DB.Delete(&models.Item{}, "1 = 1")
@@ -99,6 +101,7 @@ func DeleteAllItems(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/items")
 }
 
+// FetchFeedItems immediately fetches and updates items for one feed.
 func FetchFeedItems(c *gin.Context) {
 	session := sessions.Default(c)
 	var feeds []models.Feed

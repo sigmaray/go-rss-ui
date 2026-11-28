@@ -8,20 +8,25 @@ import (
 	"go-rss-ui/services"
 )
 
+// DropAllTablesResult is the result returned after clearing application tables.
 type DropAllTablesResult = services.DropAllTablesResult
 
+// GetAdminDSN returns the connection string used for database administration.
 func GetAdminDSN() string {
 	return services.GetAdminDSN()
 }
 
+// GetAppDSN returns the connection string used by the application database.
 func GetAppDSN() string {
 	return services.GetAppDSN()
 }
 
+// GetDBName returns the configured application database name.
 func GetDBName() string {
 	return services.GetDBName()
 }
 
+// CommandMigrate applies pending database migrations.
 func CommandMigrate() {
 	if err := services.MigrateDatabase(); err != nil {
 		app.Logger.Fatal().Err(err).Msg("Failed to migrate database")
@@ -30,12 +35,14 @@ func CommandMigrate() {
 	app.Logger.Info().Msg("Database migration completed successfully")
 }
 
+// CommandMigrateStatus prints the state of database migrations.
 func CommandMigrateStatus() {
 	if err := services.MigrationStatus(); err != nil {
 		app.Logger.Fatal().Err(err).Msg("Failed to get migration status")
 	}
 }
 
+// CommandMigrateDown rolls back the latest database migration.
 func CommandMigrateDown() {
 	if err := services.RollbackMigration(); err != nil {
 		app.Logger.Fatal().Err(err).Msg("Failed to rollback migration")
@@ -44,10 +51,12 @@ func CommandMigrateDown() {
 	app.Logger.Info().Msg("Database migration rolled back successfully")
 }
 
+// DropAllTables removes all application tables and returns the operation summary.
 func DropAllTables() (DropAllTablesResult, error) {
 	return services.DropAllTables()
 }
 
+// CommandDropAllTables runs the command-line operation that clears application tables.
 func CommandDropAllTables() {
 	result, err := DropAllTables()
 	if err != nil {
@@ -85,6 +94,7 @@ func CommandDropAllTables() {
 	app.Logger.Info().Int("count", result.DroppedCount).Msg("All tables dropped successfully")
 }
 
+// CommandDropDB drops the configured application database.
 func CommandDropDB() {
 	dbname := GetDBName()
 	if err := services.DropDatabase(); err != nil {
@@ -94,6 +104,7 @@ func CommandDropDB() {
 	app.Logger.Info().Str("database", dbname).Msg("Database dropped successfully")
 }
 
+// CommandCreateDB creates the configured application database if needed.
 func CommandCreateDB() {
 	dbname := GetDBName()
 	created, err := services.CreateDatabase()
@@ -109,10 +120,12 @@ func CommandCreateDB() {
 	app.Logger.Info().Str("database", dbname).Msg("Database created successfully")
 }
 
+// DumpDBStructure writes the current database schema to the structure dump file.
 func DumpDBStructure() error {
 	return services.DumpDBStructure()
 }
 
+// CommandDumpDBStructure runs the schema dump command and reports its result.
 func CommandDumpDBStructure() {
 	if err := DumpDBStructure(); err != nil {
 		app.Logger.Fatal().Err(err).Msg("Failed to dump database structure")

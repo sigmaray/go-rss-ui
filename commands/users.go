@@ -16,6 +16,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// CommandClearUsers removes all user accounts.
 func CommandClearUsers() {
 	rowsAffected, err := services.ClearUsers()
 	if err != nil {
@@ -25,10 +26,12 @@ func CommandClearUsers() {
 	app.Logger.Info().Int64("rows_affected", rowsAffected).Msg("Successfully cleared users table")
 }
 
+// CommandSeedUsers creates the default administrative account if needed.
 func CommandSeedUsers() {
 	SeedUsers()
 }
 
+// CommandCreateUser interactively creates a user account.
 func CommandCreateUser() {
 	input := validation.UserInputCreate{
 		Username:        readLine("Login: "),
@@ -48,6 +51,7 @@ func CommandCreateUser() {
 	app.Logger.Info().Str("username", user.Username).Msg("User created successfully")
 }
 
+// CommandEditUser interactively changes a user's password.
 func CommandEditUser() {
 	database.Connect()
 	username := readLine("Login: ")
@@ -79,6 +83,7 @@ func CommandEditUser() {
 	fmt.Printf("Updated password for user %q.\n", user.Username)
 }
 
+// CommandShowUsers prints the user accounts in the database.
 func CommandShowUsers() {
 	database.Connect()
 	var users []models.User
@@ -95,6 +100,9 @@ func CommandShowUsers() {
 	}
 }
 
+// readLine prints a prompt and reads one line from standard input.
+// Arguments:
+// prompt is the text displayed before reading input from the terminal.
 func readLine(prompt string) string {
 	fmt.Print(prompt)
 	scanner := bufio.NewScanner(os.Stdin)
@@ -107,6 +115,9 @@ func readLine(prompt string) string {
 	return strings.TrimSpace(scanner.Text())
 }
 
+// readPassword prompts for a password without echoing the input.
+// Arguments:
+// prompt is the text displayed before reading input from the terminal.
 func readPassword(prompt string) string {
 	fmt.Print(prompt)
 	password, err := term.ReadPassword(int(syscall.Stdin))
@@ -117,6 +128,7 @@ func readPassword(prompt string) string {
 	return string(password)
 }
 
+// SeedUsers creates the default administrative account if it does not exist.
 func SeedUsers() {
 	result, err := services.EnsureAdminUser()
 	if err != nil {

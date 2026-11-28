@@ -7,6 +7,7 @@ import (
 	"go-rss-ui/config"
 )
 
+// ShowTools renders the Cypress-only tools page when test mode is enabled.
 func ShowTools(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -18,6 +19,7 @@ func ShowTools(c *gin.Context) {
 	c.HTML(http.StatusOK, "tools.html", data)
 }
 
+// requireCypressMode aborts the request unless Cypress test mode is enabled.
 func requireCypressMode(c *gin.Context) bool {
 	if config.IsCypressMode() {
 		return true

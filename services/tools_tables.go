@@ -13,6 +13,7 @@ var coreTableTruncateQueries = map[string]string{
 	"items": "TRUNCATE TABLE items CASCADE",
 }
 
+// ClearAllCoreTables removes records from the application data tables.
 func ClearAllCoreTables() error {
 	ensurePrimaryDatabase()
 
@@ -26,6 +27,9 @@ func ClearAllCoreTables() error {
 	return nil
 }
 
+// ClearCoreTable clears one supported application table by name.
+// Arguments:
+// tableName names the supported database table to clear.
 func ClearCoreTable(tableName string) error {
 	ensurePrimaryDatabase()
 

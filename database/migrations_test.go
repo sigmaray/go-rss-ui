@@ -7,6 +7,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// TestEmbedMigrations verifies migration SQL files are included in the embedded filesystem.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestEmbedMigrations(t *testing.T) {
 	entries, err := embedMigrations.ReadDir(migrationsDir)
 	require.NoError(t, err)

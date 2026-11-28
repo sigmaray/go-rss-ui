@@ -29,6 +29,10 @@ type RedisLogWriter struct {
 	maxLen int64
 }
 
+// Write stores supported structured log entries in Redis and reports the input as consumed.
+// Receiver w is the Redis-backed writer whose client, key, and entry limit control storage.
+// Arguments:
+// p contains the serialized structured log entry passed to the Redis writer.
 func (w *RedisLogWriter) Write(p []byte) (n int, err error) {
 	// Parse JSON to check log level
 	var logData map[string]interface{}

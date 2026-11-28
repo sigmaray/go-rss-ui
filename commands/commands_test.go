@@ -15,6 +15,9 @@ import (
 	"gorm.io/gorm"
 )
 
+// setupTestDB creates a clean in-memory database for command tests.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func setupTestDB(t *testing.T) *gorm.DB {
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
 	if err != nil {
@@ -29,11 +32,15 @@ func setupTestDB(t *testing.T) *gorm.DB {
 	return db
 }
 
+// initTestLogger configures the application logger for command tests.
 func initTestLogger() {
 	logger := zerolog.New(os.Stderr).With().Timestamp().Logger()
 	app.Logger = &logger
 }
 
+// TestSeedFeedsWithURLs verifies feed seeding handles new and duplicate URLs.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestSeedFeedsWithURLs(t *testing.T) {
 	initTestLogger()
 
@@ -115,6 +122,9 @@ func TestSeedFeedsWithURLs(t *testing.T) {
 	}
 }
 
+// TestSeedFeeds verifies the default feed seeding command uses built-in URLs.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestSeedFeeds(t *testing.T) {
 	initTestLogger()
 
@@ -129,6 +139,9 @@ func TestSeedFeeds(t *testing.T) {
 	assert.Greater(t, len(defaultFeeds), 0, "Should have default feeds")
 }
 
+// TestGetDefaultFeeds verifies the default feed list is populated and valid.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestGetDefaultFeeds(t *testing.T) {
 	feeds := commands.GetDefaultFeeds()
 
@@ -141,6 +154,9 @@ func TestGetDefaultFeeds(t *testing.T) {
 	}
 }
 
+// TestSeedUsers verifies seeding creates the default administrator account.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestSeedUsers(t *testing.T) {
 	initTestLogger()
 
@@ -197,6 +213,9 @@ func TestSeedUsers(t *testing.T) {
 	}
 }
 
+// TestCreateUser verifies the user creation command stores valid accounts.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestCreateUser(t *testing.T) {
 	initTestLogger()
 

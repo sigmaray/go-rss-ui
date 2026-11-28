@@ -10,6 +10,7 @@ import (
 )
 
 // getTemplateData collects all template data from context (auth, flash messages, CYPRESS mode)
+// data contains page-specific values to enrich with authentication, flash, and path data.
 func getTemplateData(c *gin.Context, data gin.H) gin.H {
 	if data == nil {
 		data = gin.H{}
@@ -44,8 +45,11 @@ func getTemplateData(c *gin.Context, data gin.H) gin.H {
 
 // addPaginationData adds pagination data (page, pages, prevPage, nextPage) to the data map
 // It extracts Page and TotalPages fields from the page object using reflection
-// baseURL is the base URL for pagination links (e.g., "/admin/users")
-// entityName is the name of the entity for display (e.g., "users")
+// Arguments:
+// data is the template map to extend with pagination values and links.
+// page contains the pagination state used to calculate page links.
+// baseURL is the URL prefix used to build links for the current page of results.
+// entityName is the label used to describe the records in pagination links.
 func addPaginationData(data gin.H, page interface{}, baseURL, entityName string) gin.H {
 	if data == nil {
 		data = gin.H{}
@@ -113,14 +117,24 @@ func addPaginationData(data gin.H, page interface{}, baseURL, entityName string)
 }
 
 // Helper functions for flash messages using simple strings instead of maps
+// Arguments:
+// session is the user's session used to read or store flash messages.
+// message is the human-readable status text to store or display.
 func addFlashSuccess(session sessions.Session, message string) {
 	session.AddFlash("success:" + message)
 }
 
+// addFlashError stores an error message for display after the next redirect.
+// Arguments:
+// session is the user's session used to read or store flash messages.
+// message is the human-readable status text to store or display.
 func addFlashError(session sessions.Session, message string) {
 	session.AddFlash("error:" + message)
 }
 
+// getFlashMessages reads and consumes success and error messages from the session.
+// Arguments:
+// session is the user's session used to read or store flash messages.
 func getFlashMessages(session sessions.Session) (successMsg, errorMsg string) {
 	flashes := session.Flashes()
 	for _, flash := range flashes {
@@ -136,6 +150,8 @@ func getFlashMessages(session sessions.Session) (successMsg, errorMsg string) {
 }
 
 // isUniqueConstraintError checks if the error is a unique constraint violation
+// Arguments:
+// err is the database error checked for a duplicate or unique-key violation.
 func isUniqueConstraintError(err error) bool {
 	if err == nil {
 		return false
@@ -151,6 +167,9 @@ func isUniqueConstraintError(err error) bool {
 
 // generatePageNumbers generates a slice of page numbers for pagination
 // Returns a slice where -1 represents ellipsis
+// Arguments:
+// currentPage is the page number currently being displayed.
+// totalPages is the total number of pages available for the current result set.
 func generatePageNumbers(currentPage, totalPages int64) []interface{} {
 	var pages []interface{}
 	if totalPages <= 7 {
@@ -193,6 +212,9 @@ func generatePageNumbers(currentPage, totalPages int64) []interface{} {
 	return pages
 }
 
+// saveSession persists session changes and logs any storage error.
+// Arguments:
+// session is the user's session used to read or store flash messages.
 func saveSession(session sessions.Session) {
 	if err := session.Save(); err != nil {
 		log.Printf("Error saving session: %v", err)

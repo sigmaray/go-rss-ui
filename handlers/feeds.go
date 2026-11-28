@@ -34,6 +34,7 @@ func FeedsIndex(c *gin.Context) {
 	c.HTML(http.StatusOK, "feeds/index.html", data)
 }
 
+// ShowCreateFeedForm renders the form for adding an RSS feed.
 func ShowCreateFeedForm(c *gin.Context) {
 	data := getTemplateData(c, gin.H{
 		"title":                "Create New Feed",
@@ -43,6 +44,7 @@ func ShowCreateFeedForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "feeds/create.html", data)
 }
 
+// CreateFeed validates and stores a new RSS feed.
 func CreateFeed(c *gin.Context) {
 	// Create input struct from form data
 	input := validation.FeedInput{
@@ -130,6 +132,7 @@ func CreateFeed(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
+// ShowEditFeedForm renders the edit form for an existing RSS feed.
 func ShowEditFeedForm(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)
@@ -150,6 +153,7 @@ func ShowEditFeedForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "feeds/edit.html", data)
 }
 
+// EditFeed validates and saves changes to an existing RSS feed.
 func EditFeed(c *gin.Context) {
 	id := c.Param("id")
 	url := c.PostForm("url")
@@ -234,6 +238,9 @@ func EditFeed(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
+// parseOptionalFeedCheckInterval parses an optional per-feed interval in seconds.
+// Arguments:
+// value is the submitted interval text to parse and validate before saving.
 func parseOptionalFeedCheckInterval(value string) (*int, error) {
 	if value == "" {
 		return nil, nil
@@ -245,6 +252,9 @@ func parseOptionalFeedCheckInterval(value string) (*int, error) {
 	return &interval, nil
 }
 
+// formatOptionalFeedCheckInterval formats an optional interval for a form field.
+// Arguments:
+// interval is the optional per-feed fetch interval in seconds.
 func formatOptionalFeedCheckInterval(interval *int) string {
 	if interval == nil {
 		return ""
@@ -252,6 +262,7 @@ func formatOptionalFeedCheckInterval(interval *int) string {
 	return strconv.Itoa(*interval)
 }
 
+// FetchSingleFeed requests an immediate fetch for one feed.
 func FetchSingleFeed(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)
@@ -278,6 +289,7 @@ func FetchSingleFeed(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
+// DeleteFeed removes one feed and its associated items.
 func DeleteFeed(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)
@@ -304,6 +316,7 @@ func DeleteFeed(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
+// DeleteAllFeeds removes all feeds and their associated items.
 func DeleteAllFeeds(c *gin.Context) {
 	session := sessions.Default(c)
 
@@ -322,6 +335,7 @@ func DeleteAllFeeds(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/feeds")
 }
 
+// SeedFeeds adds the application's default feeds to the database.
 func SeedFeeds(c *gin.Context) {
 	// Check if this is called from /tools (CYPRESS mode required)
 	if c.Request.URL.Path == "/tools/seed-feeds" {
@@ -354,6 +368,7 @@ func SeedFeeds(c *gin.Context) {
 	}
 }
 
+// ShowFeed renders the details page for a single RSS feed.
 func ShowFeed(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)

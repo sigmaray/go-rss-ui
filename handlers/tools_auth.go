@@ -9,6 +9,7 @@ import (
 	"go-rss-ui/services"
 )
 
+// SeedUsers creates the default test account in Cypress mode.
 func SeedUsers(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -33,6 +34,7 @@ func SeedUsers(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
+// SeedUsersAndLogin creates the default test account and starts its session.
 func SeedUsersAndLogin(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return

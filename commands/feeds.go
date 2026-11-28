@@ -5,8 +5,10 @@ import (
 	"go-rss-ui/services"
 )
 
+// SeedFeedsResult summarizes the outcome of seeding RSS feeds.
 type SeedFeedsResult = services.SeedFeedsResult
 
+// CommandSeedFeeds inserts the application's default RSS feeds.
 func CommandSeedFeeds() {
 	result := SeedFeeds()
 	app.Logger.Info().
@@ -16,18 +18,24 @@ func CommandSeedFeeds() {
 		Msg("Seeded feeds")
 }
 
+// GetDefaultFeeds returns the default RSS feed URLs.
 func GetDefaultFeeds() []string {
 	return services.DefaultFeedURLs()
 }
 
+// SeedFeeds inserts the default RSS feeds and returns a summary.
 func SeedFeeds() SeedFeedsResult {
 	return services.SeedFeeds()
 }
 
+// SeedFeedsWithURLs inserts the supplied RSS feeds and returns a summary.
+// Arguments:
+// feedURLs contains the source URLs to add to the database.
 func SeedFeedsWithURLs(feedURLs []string) SeedFeedsResult {
 	return services.SeedFeedsWithURLs(feedURLs)
 }
 
+// CommandFetchFeeds fetches content from all eligible RSS feeds.
 func CommandFetchFeeds() {
 	app.Logger.Info().Msg("Starting feed fetch...")
 	itemsCreated, itemsUpdated, errorsCount := services.ProcessAllFeeds()
@@ -38,14 +46,19 @@ func CommandFetchFeeds() {
 		Msg("Feed fetch completed")
 }
 
+// CommandDisableAllFeeds marks every feed as inactive.
 func CommandDisableAllFeeds() {
 	setAllFeedsActive(false)
 }
 
+// CommandEnableAllFeeds marks every feed as active.
 func CommandEnableAllFeeds() {
 	setAllFeedsActive(true)
 }
 
+// setAllFeedsActive applies the requested active state to every feed.
+// Arguments:
+// active is the state to apply: true enables feeds and false disables them.
 func setAllFeedsActive(active bool) {
 	count, err := services.SetAllFeedsActive(active)
 	if err != nil {

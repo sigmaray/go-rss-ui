@@ -9,6 +9,9 @@ import (
 	"gorm.io/gorm"
 )
 
+// setupTestDB creates an isolated in-memory database for model tests.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func setupTestDB(t *testing.T) *gorm.DB {
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
 	if err != nil {
@@ -23,6 +26,9 @@ func setupTestDB(t *testing.T) *gorm.DB {
 	return db
 }
 
+// TestUser_CheckPassword verifies password hashes accept only the matching password.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestUser_CheckPassword(t *testing.T) {
 	tests := []struct {
 		name           string
@@ -80,6 +86,9 @@ func TestUser_CheckPassword(t *testing.T) {
 	}
 }
 
+// TestUser_BeforeSave verifies new user passwords are hashed before storage.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestUser_BeforeSave(t *testing.T) {
 	tests := []struct {
 		name            string
@@ -141,6 +150,9 @@ func TestUser_BeforeSave(t *testing.T) {
 	}
 }
 
+// TestUser_BeforeSave_UpdatePassword verifies changed passwords are rehashed.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestUser_BeforeSave_UpdatePassword(t *testing.T) {
 	db := setupTestDB(t)
 
@@ -164,6 +176,9 @@ func TestUser_BeforeSave_UpdatePassword(t *testing.T) {
 	assert.False(t, updatedUser.CheckPassword("oldpassword"), "Old password should not work")
 }
 
+// TestUser_BeforeSave_UpdateWithoutPassword verifies an empty password is not rehashed.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestUser_BeforeSave_UpdateWithoutPassword(t *testing.T) {
 	db := setupTestDB(t)
 

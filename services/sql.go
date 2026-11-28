@@ -2,11 +2,15 @@ package services
 
 import "go-rss-ui/database"
 
+// SQLQueryResult contains the column names and rows returned by a SQL query.
 type SQLQueryResult struct {
 	Columns []string
 	Rows    []map[string]interface{}
 }
 
+// RunSQLQuery executes a read-only query and returns its columns and rows.
+// Arguments:
+// sqlQuery is the read-only SQL statement to execute against the application database.
 func RunSQLQuery(sqlQuery string) (SQLQueryResult, error) {
 	ensurePrimaryDatabase()
 

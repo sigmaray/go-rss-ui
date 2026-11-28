@@ -12,6 +12,7 @@ import (
 	"go-rss-ui/validation"
 )
 
+// Home renders the public home page and its feed items.
 func Home(c *gin.Context) {
 	var items []models.Item
 	model := database.DB.Model(&models.Item{}).Preload("Feed").Order("created_at DESC")
@@ -94,6 +95,7 @@ func Home(c *gin.Context) {
 	c.HTML(http.StatusOK, "index.html", data)
 }
 
+// PublicFeeds returns the public feed listing as JSON.
 func PublicFeeds(c *gin.Context) {
 	var feeds []models.Feed
 	model := database.DB.Model(&models.Feed{}).Order("created_at DESC")
@@ -111,6 +113,7 @@ func PublicFeeds(c *gin.Context) {
 	c.HTML(http.StatusOK, "all_feeds.html", data)
 }
 
+// TestFeeds serves fixture feeds used by Cypress tests.
 func TestFeeds(c *gin.Context) {
 	filepath := c.Param("filepath")
 

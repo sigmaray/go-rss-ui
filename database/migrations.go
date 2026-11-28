@@ -5,8 +5,8 @@ import (
 	"embed"
 	"fmt"
 
-	"github.com/pressly/goose/v3"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/pressly/goose/v3"
 )
 
 //go:embed migrations/*.sql
@@ -14,6 +14,9 @@ var embedMigrations embed.FS
 
 const migrationsDir = "migrations"
 
+// openSQLDB opens a PostgreSQL connection for migration operations.
+// Arguments:
+// dsn is the database connection string used for this operation.
 func openSQLDB(dsn string) (*sql.DB, error) {
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
@@ -23,6 +26,7 @@ func openSQLDB(dsn string) (*sql.DB, error) {
 	return db, nil
 }
 
+// configureGoose selects the PostgreSQL dialect and embedded migration source.
 func configureGoose() error {
 	goose.SetBaseFS(embedMigrations)
 
@@ -33,6 +37,9 @@ func configureGoose() error {
 	return nil
 }
 
+// RunMigrations applies all pending migrations using the supplied DSN.
+// Arguments:
+// dsn is the database connection string used for this operation.
 func RunMigrations(dsn string) error {
 	if err := configureGoose(); err != nil {
 		return err
@@ -51,6 +58,9 @@ func RunMigrations(dsn string) error {
 	return nil
 }
 
+// RollbackMigration reverts the most recently applied migration.
+// Arguments:
+// dsn is the database connection string used for this operation.
 func RollbackMigration(dsn string) error {
 	if err := configureGoose(); err != nil {
 		return err
@@ -69,6 +79,9 @@ func RollbackMigration(dsn string) error {
 	return nil
 }
 
+// MigrationStatus prints the applied and pending migration versions.
+// Arguments:
+// dsn is the database connection string used for this operation.
 func MigrationStatus(dsn string) error {
 	if err := configureGoose(); err != nil {
 		return err

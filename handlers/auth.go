@@ -10,12 +10,14 @@ import (
 	"go-rss-ui/models"
 )
 
+// ShowLogin renders the sign-in form.
 func ShowLogin(c *gin.Context) {
 	c.HTML(http.StatusOK, "login.html", getTemplateData(c, gin.H{
 		"title": "Login",
 	}))
 }
 
+// Login validates credentials and starts an authenticated session.
 func Login(c *gin.Context) {
 	username := c.PostForm("username")
 	password := c.PostForm("password")
@@ -49,6 +51,7 @@ func Login(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/users")
 }
 
+// Logout clears the current session and redirects to the home page.
 func Logout(c *gin.Context) {
 	session := sessions.Default(c)
 	session.Clear()

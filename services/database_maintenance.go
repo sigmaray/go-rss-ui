@@ -9,24 +9,29 @@ import (
 	"go-rss-ui/database"
 )
 
+// DropAllTablesResult summarizes which tables were cleared and any operation error.
 type DropAllTablesResult struct {
 	DroppedCount int
 	Errors       []string
 	TableNames   []string
 }
 
+// MigrateDatabase applies pending migrations to the application database.
 func MigrateDatabase() error {
 	return database.RunMigrations(GetAppDSN())
 }
 
+// RollbackMigration reverts the latest application database migration.
 func RollbackMigration() error {
 	return database.RollbackMigration(GetAppDSN())
 }
 
+// MigrationStatus prints the current application migration state.
 func MigrationStatus() error {
 	return database.MigrationStatus(GetAppDSN())
 }
 
+// DropAllTables removes application tables and returns a summary of the result.
 func DropAllTables() (DropAllTablesResult, error) {
 	ensurePrimaryDatabase()
 
@@ -67,6 +72,7 @@ func DropAllTables() (DropAllTablesResult, error) {
 	return result, nil
 }
 
+// DropDatabase removes the configured application database.
 func DropDatabase() error {
 	dbname := GetDBName()
 	sqlDB, err := openAdminSQLDB()
@@ -86,6 +92,7 @@ func DropDatabase() error {
 	return err
 }
 
+// CreateDatabase creates the configured database and reports whether it was created.
 func CreateDatabase() (bool, error) {
 	dbname := GetDBName()
 	sqlDB, err := openAdminSQLDB()
@@ -115,6 +122,7 @@ func CreateDatabase() (bool, error) {
 	return true, nil
 }
 
+// DumpDBStructure writes the database schema to structure.sql.
 func DumpDBStructure() error {
 	host, user, password, dbname, port := config.GetDBConfig()
 	sslmode := config.GetEnvOrDefault("GO_RSS_UI_DB_SSLMODE", "disable")

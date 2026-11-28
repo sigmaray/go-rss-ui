@@ -15,6 +15,7 @@ const (
 
 var feedScheduleUpdates = make(chan struct{}, 1)
 
+// GetFeedFetchIntervalSeconds returns the global feed-fetch interval setting.
 func GetFeedFetchIntervalSeconds() int {
 	ensurePrimaryDatabase()
 
@@ -29,10 +30,12 @@ func GetFeedFetchIntervalSeconds() int {
 	return settings.FeedFetchIntervalSeconds
 }
 
+// FeedScheduleUpdates returns the channel signaled when the fetch schedule changes.
 func FeedScheduleUpdates() <-chan struct{} {
 	return feedScheduleUpdates
 }
 
+// NotifyFeedScheduleChanged signals the background worker to reload its schedule.
 func NotifyFeedScheduleChanged() {
 	select {
 	case feedScheduleUpdates <- struct{}{}:
@@ -40,6 +43,9 @@ func NotifyFeedScheduleChanged() {
 	}
 }
 
+// UpdateFeedFetchIntervalSeconds validates and stores the global fetch interval.
+// Arguments:
+// seconds is the requested global feed-fetch interval in seconds.
 func UpdateFeedFetchIntervalSeconds(seconds int) error {
 	if seconds < 1 || seconds > maxFeedFetchIntervalSeconds {
 		return fmt.Errorf("feed fetch interval must be between 1 and %d seconds", maxFeedFetchIntervalSeconds)

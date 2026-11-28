@@ -13,6 +13,7 @@ import (
 var DB *gorm.DB
 var Paginator *paginate.Pagination
 
+// Connect opens the application database and runs startup migrations.
 func Connect() {
 	dsn := config.GetDSN()
 

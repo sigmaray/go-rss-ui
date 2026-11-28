@@ -53,6 +53,9 @@ func GetDBConfig() (host, user, password, dbname, port string) {
 }
 
 // GetEnvOrDefault returns the value of an environment variable or a default value
+// Arguments:
+// key is the environment variable or setting name to look up.
+// defaultValue is the fallback returned when the requested setting is unset or empty.
 func GetEnvOrDefault(key, defaultValue string) string {
 	value := os.Getenv(key)
 	if value == "" {
@@ -61,6 +64,10 @@ func GetEnvOrDefault(key, defaultValue string) string {
 	return value
 }
 
+// getBoolEnv parses a boolean environment variable or returns its default.
+// Arguments:
+// key is the environment variable or setting name to look up.
+// defaultValue is the fallback returned when the requested setting is unset or empty.
 func getBoolEnv(key string, defaultValue bool) bool {
 	value := os.Getenv(key)
 	if value == "" {

@@ -24,6 +24,9 @@ import (
 	"gorm.io/gorm"
 )
 
+// setupTestDB creates an isolated in-memory database for API tests.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func setupTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
@@ -33,6 +36,9 @@ func setupTestDB(t *testing.T) *gorm.DB {
 	return db
 }
 
+// setupTestRouter registers API routes on a test Gin engine.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func setupTestRouter(t *testing.T) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
@@ -54,6 +60,9 @@ func setupTestRouter(t *testing.T) *gin.Engine {
 	return router
 }
 
+// seedAdminUser creates and returns the administrator used in API tests.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func seedAdminUser(t *testing.T) models.User {
 	t.Helper()
 	user := models.User{Username: "admin", Password: "password123"}
@@ -61,6 +70,12 @@ func seedAdminUser(t *testing.T) models.User {
 	return user
 }
 
+// apiLogin authenticates through the API and returns the session cookie.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
+// router is the Gin engine that receives the login request.
+// username is the account name included in the login request.
+// password is the plaintext credential included in the login request.
 func apiLogin(t *testing.T, router *gin.Engine, username, password string) *http.Cookie {
 	t.Helper()
 	body, err := json.Marshal(map[string]string{
@@ -80,6 +95,14 @@ func apiLogin(t *testing.T, router *gin.Engine, username, password string) *http
 	return cookies[0]
 }
 
+// authenticatedRequest sends an API request with the supplied session cookie.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
+// router is the Gin engine that handles the request.
+// method is the HTTP method used by the request under test.
+// path is the request URL path exercised by the test.
+// body contains the serialized request payload sent to the API.
+// cookie carries the authenticated session for the request under test.
 func authenticatedRequest(t *testing.T, router *gin.Engine, method, path string, body []byte, cookie *http.Cookie) *httptest.ResponseRecorder {
 	t.Helper()
 	var req *http.Request
@@ -97,6 +120,9 @@ func authenticatedRequest(t *testing.T, router *gin.Engine, method, path string,
 	return w
 }
 
+// TestAuthLoginSuccess verifies valid credentials create an authenticated session.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestAuthLoginSuccess(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -111,6 +137,9 @@ func TestAuthLoginSuccess(t *testing.T) {
 	assert.NotZero(t, resp.ID)
 }
 
+// TestAuthLoginInvalidCredentials verifies invalid credentials are rejected.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestAuthLoginInvalidCredentials(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -124,6 +153,9 @@ func TestAuthLoginInvalidCredentials(t *testing.T) {
 	assert.Equal(t, "invalid credentials", resp.Error)
 }
 
+// TestAuthLogout verifies that an authenticated session can be cleared.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestAuthLogout(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -133,6 +165,9 @@ func TestAuthLogout(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 }
 
+// TestUsersUnauthorized verifies user endpoints require authentication.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestUsersUnauthorized(t *testing.T) {
 	router := setupTestRouter(t)
 
@@ -140,6 +175,9 @@ func TestUsersUnauthorized(t *testing.T) {
 	assert.Equal(t, http.StatusUnauthorized, w.Code)
 }
 
+// TestUsersCRUD verifies creating, listing, updating, and deleting users through the API.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestUsersCRUD(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -187,6 +225,9 @@ func TestUsersCRUD(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, w.Code)
 }
 
+// TestUsersCreateValidation verifies invalid user data is rejected by the API.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestUsersCreateValidation(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -197,6 +238,9 @@ func TestUsersCreateValidation(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 }
 
+// TestFeedsCRUD verifies creating, listing, updating, and deleting feeds through the API.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestFeedsCRUD(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -235,6 +279,9 @@ func TestFeedsCRUD(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, w.Code)
 }
 
+// TestFeedsCreateDuplicateURL verifies duplicate feed URLs are rejected.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestFeedsCreateDuplicateURL(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -248,6 +295,9 @@ func TestFeedsCreateDuplicateURL(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 }
 
+// TestItemsListAndGet verifies item listing and retrieval through the API.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestItemsListAndGet(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -285,6 +335,9 @@ func TestItemsListAndGet(t *testing.T) {
 	assert.Equal(t, feed.ID, fetched.FeedID)
 }
 
+// TestItemsNotFound verifies requesting a missing item returns a not-found response.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestItemsNotFound(t *testing.T) {
 	router := setupTestRouter(t)
 	seedAdminUser(t)
@@ -294,6 +347,9 @@ func TestItemsNotFound(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, w.Code)
 }
 
+// itoa converts an unsigned integer to its decimal string representation.
+// Arguments:
+// n is the unsigned integer to convert to decimal text.
 func itoa(n uint) string {
 	return strconv.FormatUint(uint64(n), 10)
 }

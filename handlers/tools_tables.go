@@ -9,6 +9,7 @@ import (
 	"go-rss-ui/services"
 )
 
+// ClearAllTables removes all application data in Cypress test mode.
 func ClearAllTables(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
@@ -27,6 +28,7 @@ func ClearAllTables(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/tools")
 }
 
+// ClearTable removes records from one supported table in Cypress test mode.
 func ClearTable(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return

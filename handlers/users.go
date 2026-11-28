@@ -11,10 +11,12 @@ import (
 	"go-rss-ui/validation"
 )
 
+// AdminIndex redirects administrators to the user management page.
 func AdminIndex(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/users")
 }
 
+// UsersIndex renders the paginated user management page.
 func UsersIndex(c *gin.Context) {
 	var users []models.User
 	model := database.DB.Model(&models.User{}).Order("created_at DESC")
@@ -38,6 +40,7 @@ func UsersIndex(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/index.html", data)
 }
 
+// ShowCreateUserForm renders the form for creating a user.
 func ShowCreateUserForm(c *gin.Context) {
 	data := getTemplateData(c, gin.H{
 		"title": "Create New User",
@@ -45,6 +48,7 @@ func ShowCreateUserForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/create.html", data)
 }
 
+// ShowUser renders the details page for one user.
 func ShowUser(c *gin.Context) {
 	var user models.User
 	if err := database.DB.First(&user, c.Param("id")).Error; err != nil {
@@ -59,6 +63,7 @@ func ShowUser(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/show.html", data)
 }
 
+// ShowEditUserForm renders the edit form for one user.
 func ShowEditUserForm(c *gin.Context) {
 	id := c.Param("id")
 
@@ -75,6 +80,7 @@ func ShowEditUserForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/edit.html", data)
 }
 
+// CreateUser validates and stores a new user account.
 func CreateUser(c *gin.Context) {
 	// Create input struct from form data
 	input := validation.UserInput{
@@ -131,6 +137,7 @@ func CreateUser(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/users")
 }
 
+// EditUser validates and saves changes to an existing user.
 func EditUser(c *gin.Context) {
 	id := c.Param("id")
 	username := c.PostForm("username")
@@ -211,6 +218,7 @@ func EditUser(c *gin.Context) {
 	c.Redirect(http.StatusFound, "/admin/users")
 }
 
+// DeleteUser removes the selected user account.
 func DeleteUser(c *gin.Context) {
 	id := c.Param("id")
 	session := sessions.Default(c)

@@ -12,6 +12,7 @@ import (
 	"go-rss-ui/models"
 )
 
+// AuthRequired redirects unauthenticated requests to the login page.
 func AuthRequired() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		session := sessions.Default(c)

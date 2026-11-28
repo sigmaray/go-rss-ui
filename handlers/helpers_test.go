@@ -7,6 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// TestIsUniqueConstraintError verifies database uniqueness errors are recognized.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestIsUniqueConstraintError(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -66,6 +69,9 @@ func TestIsUniqueConstraintError(t *testing.T) {
 	}
 }
 
+// TestGeneratePageNumbers verifies pagination ranges for different page positions.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestGeneratePageNumbers(t *testing.T) {
 	tests := []struct {
 		name         string

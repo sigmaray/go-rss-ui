@@ -11,11 +11,13 @@ import (
 	"gorm.io/gorm"
 )
 
+// EnsureAdminUserResult reports whether the default administrator was created or found.
 type EnsureAdminUserResult struct {
 	User    models.User
 	Created bool
 }
 
+// ClearUsers removes all user accounts and returns the number deleted.
 func ClearUsers() (int64, error) {
 	ensurePrimaryDatabase()
 
@@ -23,6 +25,10 @@ func ClearUsers() (int64, error) {
 	return result.RowsAffected, result.Error
 }
 
+// CreateUser validates, hashes, and stores a new user account.
+// Arguments:
+// username is the account name to validate and store for the new user.
+// password is the new plaintext credential to hash before storing the account.
 func CreateUser(username, password string) (models.User, error) {
 	ensurePrimaryDatabase()
 
@@ -52,6 +58,7 @@ func CreateUser(username, password string) (models.User, error) {
 	return user, nil
 }
 
+// EnsureAdminUser creates the default administrator when no users exist.
 func EnsureAdminUser() (EnsureAdminUserResult, error) {
 	ensurePrimaryDatabase()
 

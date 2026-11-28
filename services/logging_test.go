@@ -11,11 +11,15 @@ import (
 	"go-rss-ui/app"
 )
 
+// initTestLogger configures a stderr logger for service tests.
 func initTestLogger() {
 	logger := zerolog.New(os.Stderr).With().Timestamp().Logger()
 	app.Logger = &logger
 }
 
+// TestGetLogEntries verifies feed-fetch entries can be read from Redis.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestGetLogEntries(t *testing.T) {
 	app.InitLogger()
 	initTestLogger()
@@ -47,6 +51,9 @@ func TestGetLogEntries(t *testing.T) {
 	app.RedisClient.Del(app.RedisCtx, "app:fetch-logs")
 }
 
+// TestAddLogEntry verifies feed-fetch entries are stored with the configured limit.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestAddLogEntry(t *testing.T) {
 	app.InitLogger()
 	initTestLogger()
@@ -70,6 +77,9 @@ func TestAddLogEntry(t *testing.T) {
 	app.RedisClient.Del(app.RedisCtx, "app:fetch-logs")
 }
 
+// TestFeedFetchStats verifies success and error counters are tracked by hour.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestFeedFetchStats(t *testing.T) {
 	app.InitLogger()
 	initTestLogger()
@@ -97,6 +107,9 @@ func TestFeedFetchStats(t *testing.T) {
 	app.RedisClient.Del(app.RedisCtx, successKey, errorKey)
 }
 
+// TestItemsCreatedDailyStats verifies daily item counts and chart data are returned.
+// Arguments:
+// t provides test assertions, cleanup hooks, and failure reporting.
 func TestItemsCreatedDailyStats(t *testing.T) {
 	app.InitLogger()
 	initTestLogger()

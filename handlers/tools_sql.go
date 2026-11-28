@@ -7,6 +7,7 @@ import (
 	"go-rss-ui/services"
 )
 
+// ExecuteSQL runs a SQL statement in Cypress test mode.
 func ExecuteSQL(c *gin.Context) {
 	if !requireCypressMode(c) {
 		return
