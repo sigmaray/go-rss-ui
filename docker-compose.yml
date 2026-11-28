@@ -1,6 +1,5 @@
-# Production compose for a VPS with shared infra (postgres + redis).
-# Infra: /home/foobar/r/sandbox/infra/postgres and .../infra/redis on network "infra".
-# Set GO_RSS_UI_DB_* and GO_RSS_UI_REDIS_* in .env (hosts: postgresql, redis).
+# App only; connects to PostgreSQL and Redis on the external Docker network `infra`.
+# Requires the shared infrastructure to be running and GO_RSS_UI_* values in .env.
 
 services:
   app:
@@ -8,6 +7,8 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: go-rss-ui-app
+    restart: unless-stopped
+    init: true
     environment:
       GO_RSS_UI_DB_HOST: ${GO_RSS_UI_DB_HOST:-postgresql}
       GO_RSS_UI_DB_USER: ${GO_RSS_UI_DB_USER:-postgres}
@@ -22,15 +23,23 @@ services:
       GO_RSS_UI_BACKGROUND_FETCH_ENABLED: ${GO_RSS_UI_BACKGROUND_FETCH_ENABLED:-true}
       GO_RSS_UI_BACKGROUND_FETCH_INTERVAL: ${GO_RSS_UI_BACKGROUND_FETCH_INTERVAL:-60}
       GO_RSS_UI_SESSION_SECRET: ${GO_RSS_UI_SESSION_SECRET:?GO_RSS_UI_SESSION_SECRET is required}
-      GO_RSS_UI_PORT: ${GO_RSS_UI_PORT:-8082}
+      GO_RSS_UI_PORT: "8082"
       GO_RSS_UI_ENV: ${GO_RSS_UI_ENV:-production}
-      GO_RSS_UI_SESSION_SECURE: ${GO_RSS_UI_SESSION_SECURE:-0}
+      GO_RSS_UI_SESSION_SECURE: ${GO_RSS_UI_SESSION_SECURE:-1}
       GIN_MODE: release
     ports:
-      - "${GO_RSS_UI_PORT:-8082}:${GO_RSS_UI_PORT:-8082}"
+      - "${GO_RSS_UI_PORT:-8082}:8082"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
     networks:
       - infra
-    restart: unless-stopped
 
 networks:
   infra:

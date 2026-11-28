@@ -1,77 +1,93 @@
-# Local development and tests: bundled PostgreSQL and Redis.
-# Usage: docker compose -f docker-compose.with-infra.yml up -d
+# Production stack with persistent PostgreSQL and Redis managed by Compose.
 
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: go-rss-ui-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: go_rss_ui
+      POSTGRES_USER: ${GO_RSS_UI_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${GO_RSS_UI_DB_PASSWORD:?Set GO_RSS_UI_DB_PASSWORD in .env}
+      POSTGRES_DB: ${GO_RSS_UI_DB_NAME:-go_rss_ui}
       POSTGRES_INITDB_ARGS: "-E UTF8 --locale=C"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - type: bind
+        source: ${GO_RSS_UI_POSTGRES_VOLUME:-./v-postgres}
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: true
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 10s
     networks:
-      - go-rss-network
+      - app
 
   redis:
     image: redis:7-alpine
-    container_name: go-rss-ui-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${GO_RSS_UI_REDIS_PASSWORD:?Set GO_RSS_UI_REDIS_PASSWORD in .env}"]
     volumes:
-      - redis_data:/data
+      - type: bind
+        source: ${GO_RSS_UI_REDIS_VOLUME:-./v-redis}
+        target: /data
+        bind:
+          create_host_path: true
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$${REDIS_PASSWORD}\" redis-cli ping | grep -q PONG"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 10s
+    environment:
+      REDIS_PASSWORD: ${GO_RSS_UI_REDIS_PASSWORD:?Set GO_RSS_UI_REDIS_PASSWORD in .env}
     networks:
-      - go-rss-network
-    restart: unless-stopped
+      - app
 
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: go-rss-ui-app
-    environment:
-      GO_RSS_UI_DB_HOST: postgres
-      GO_RSS_UI_DB_USER: postgres
-      GO_RSS_UI_DB_PASSWORD: postgres
-      GO_RSS_UI_DB_NAME: go_rss_ui
-      GO_RSS_UI_DB_PORT: "5432"
-      GO_RSS_UI_DB_SSLMODE: disable
-      GO_RSS_UI_DB_TIMEZONE: UTC
-      GO_RSS_UI_REDIS_HOST: redis
-      GO_RSS_UI_REDIS_PORT: "6379"
-      GO_RSS_UI_REDIS_PASSWORD: ""
-      GO_RSS_UI_BACKGROUND_FETCH_ENABLED: "true"
-      GO_RSS_UI_BACKGROUND_FETCH_INTERVAL: "60"
-      GO_RSS_UI_SESSION_SECRET: ${GO_RSS_UI_SESSION_SECRET:?GO_RSS_UI_SESSION_SECRET is required}
-      GO_RSS_UI_PORT: ${GO_RSS_UI_PORT:-8082}
-      GIN_MODE: release
-    ports:
-      - "${GO_RSS_UI_PORT:-8082}:${GO_RSS_UI_PORT:-8082}"
+    restart: unless-stopped
+    init: true
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+    environment:
+      GO_RSS_UI_DB_HOST: postgres
+      GO_RSS_UI_DB_USER: ${GO_RSS_UI_DB_USER:-postgres}
+      GO_RSS_UI_DB_PASSWORD: ${GO_RSS_UI_DB_PASSWORD:?Set GO_RSS_UI_DB_PASSWORD in .env}
+      GO_RSS_UI_DB_NAME: ${GO_RSS_UI_DB_NAME:-go_rss_ui}
+      GO_RSS_UI_DB_PORT: "5432"
+      GO_RSS_UI_DB_SSLMODE: disable
+      GO_RSS_UI_DB_TIMEZONE: ${GO_RSS_UI_DB_TIMEZONE:-UTC}
+      GO_RSS_UI_REDIS_HOST: redis
+      GO_RSS_UI_REDIS_PORT: "6379"
+      GO_RSS_UI_REDIS_PASSWORD: ${GO_RSS_UI_REDIS_PASSWORD:?Set GO_RSS_UI_REDIS_PASSWORD in .env}
+      GO_RSS_UI_BACKGROUND_FETCH_ENABLED: ${GO_RSS_UI_BACKGROUND_FETCH_ENABLED:-true}
+      GO_RSS_UI_BACKGROUND_FETCH_INTERVAL: ${GO_RSS_UI_BACKGROUND_FETCH_INTERVAL:-60}
+      GO_RSS_UI_SESSION_SECRET: ${GO_RSS_UI_SESSION_SECRET:?Set GO_RSS_UI_SESSION_SECRET in .env}
+      GO_RSS_UI_PORT: "8082"
+      GO_RSS_UI_ENV: ${GO_RSS_UI_ENV:-production}
+      GO_RSS_UI_SESSION_SECURE: ${GO_RSS_UI_SESSION_SECURE:-1}
+      GIN_MODE: release
+    ports:
+      - "${GO_RSS_UI_PORT:-8082}:8082"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
     networks:
-      - go-rss-network
-    restart: unless-stopped
-
-volumes:
-  postgres_data:
-    driver: local
-  redis_data:
-    driver: local
+      - app
 
 networks:
-  go-rss-network:
+  app:
     driver: bridge

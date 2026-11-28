@@ -45,6 +45,10 @@ func runCLICommand() bool {
 		commands.CommandClearUsers()
 	case "users-create":
 		commands.CommandCreateUser()
+	case "users-edit":
+		commands.CommandEditUser()
+	case "users-show":
+		commands.CommandShowUsers()
 	case "users-seed":
 		commands.CommandSeedUsers()
 	default:
@@ -96,5 +100,7 @@ func printAvailableCommands() {
 	fmt.Println("  server, s         - Start the web server")
 	fmt.Println("  users-clear       - Clear all data from users table")
 	fmt.Println("  users-create      - Create a new user interactively")
+	fmt.Println("  users-edit        - Change an existing user's password interactively")
+	fmt.Println("  users-show        - List users")
 	fmt.Println("  users-seed        - Create a standard admin user")
 }
