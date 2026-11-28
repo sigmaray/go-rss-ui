@@ -1,0 +1,25 @@
+{{ define "content" }}
+    <div class="mb-3">
+        <a href="/admin/users" class="btn btn-secondary">← Back to Users</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title mb-0">User Information</h2>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">ID:</dt>
+                <dd class="col-sm-9">{{ .user.ID }}</dd>
+
+                <dt class="col-sm-3">Username:</dt>
+                <dd class="col-sm-9">{{ .user.Username }}</dd>
+
+                <dt class="col-sm-3">Created At:</dt>
+                <dd class="col-sm-9">{{ .user.CreatedAt.Format "2006-01-02 15:04:05" }}</dd>
+            </dl>
+
+            <a href="/admin/users/{{ .user.ID }}/edit" class="btn btn-outline-primary">Edit User</a>
+        </div>
+    </div>
+{{ end }}

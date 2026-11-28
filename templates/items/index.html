@@ -24,7 +24,7 @@
             <tbody>
                 {{ range .items }}
                 <tr>
-                    <td>{{ .ID }}</td>
+                    <td><a href="/admin/items/{{ .ID }}">{{ .ID }}</a></td>
                     <td>{{ .Title }}</td>
                     <td>{{ if .Feed }}<a href="/admin/feeds/{{ .Feed.ID }}">{{ .Feed.URL }}</a>{{ else }}<span class="text-muted">N/A</span>{{ end }}</td>
                     <td>{{ .Author }}</td>

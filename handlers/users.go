@@ -45,6 +45,20 @@ func ShowCreateUserForm(c *gin.Context) {
 	c.HTML(http.StatusOK, "users/create.html", data)
 }
 
+func ShowUser(c *gin.Context) {
+	var user models.User
+	if err := database.DB.First(&user, c.Param("id")).Error; err != nil {
+		c.Redirect(http.StatusFound, "/admin/users?error=User+not+found")
+		return
+	}
+
+	data := getTemplateData(c, gin.H{
+		"title": "User Details",
+		"user":  user,
+	})
+	c.HTML(http.StatusOK, "users/show.html", data)
+}
+
 func ShowEditUserForm(c *gin.Context) {
 	id := c.Param("id")
 

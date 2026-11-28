@@ -21,13 +21,13 @@
                     <th>Last Error</th>
                     <th>Last Error At</th>
                     <th>Created At</th>
-                    <th width="280">Actions</th>
+                    <th class="text-nowrap">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {{ range .feeds }}
                 <tr>
-                    <td>{{ .ID }}</td>
+                    <td><a href="/admin/feeds/{{ .ID }}">{{ .ID }}</a></td>
                     <td>{{ .URL }}</td>
                     <td>{{ .Title }}</td>
                     <td>{{ if .Active }}<span class="badge bg-success">Yes</span>{{ else }}<span class="badge bg-secondary">No</span>{{ end }}</td>
@@ -36,14 +36,16 @@
                     <td>{{ if .LastErrorAt }}{{ .LastErrorAt.Format "2006-01-02 15:04:05" }}{{ else }}<span class="text-muted">—</span>{{ end }}</td>
                     <td>{{ .CreatedAt.Format "2006-01-02 15:04:05" }}</td>
                     <td>
+                        <div class="d-flex flex-wrap gap-1">
                         <a href="/admin/feeds/{{ .ID }}" class="btn btn-sm btn-outline-info">View</a>
                         <a href="/admin/feeds/{{ .ID }}/edit" class="btn btn-sm btn-outline-primary">Edit</a>
-                        <form action="/admin/feeds/{{ .ID }}/fetch" method="post" class="d-inline">
+                        <form action="/admin/feeds/{{ .ID }}/fetch" method="post" class="d-inline-flex mb-0">
                             <button type="submit" class="btn btn-sm btn-outline-primary">Fetch</button>
                         </form>
-                        <form action="/admin/feeds/{{ .ID }}/delete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this feed?');">
+                        <form action="/admin/feeds/{{ .ID }}/delete" method="post" class="d-inline-flex mb-0" onsubmit="return confirm('Are you sure you want to delete this feed?');">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                         </form>
+                        </div>
                     </td>
                 </tr>
                 {{ end }}

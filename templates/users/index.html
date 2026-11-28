@@ -16,7 +16,7 @@
             <tbody>
                 {{ range .users }}
                 <tr>
-                    <td>{{ .ID }}</td>
+                    <td><a href="/admin/users/{{ .ID }}">{{ .ID }}</a></td>
                     <td>{{ .Username }}</td>
                     <td>{{ .CreatedAt.Format "2006-01-02 15:04:05" }}</td>
                     <td>

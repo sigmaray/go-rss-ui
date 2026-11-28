@@ -7,8 +7,8 @@ import (
 	"github.com/gin-contrib/sessions/cookie"
 	"github.com/gin-gonic/gin"
 	"go-rss-ui/api"
-	_ "go-rss-ui/docs"
 	"go-rss-ui/config"
+	_ "go-rss-ui/docs"
 	"go-rss-ui/handlers"
 )
 
@@ -44,6 +44,7 @@ func setupRouter() *gin.Engine {
 		admin.GET("/", handlers.AdminIndex)
 		admin.GET("/users", handlers.UsersIndex)
 		admin.GET("/users/new", handlers.ShowCreateUserForm)
+		admin.GET("/users/:id", handlers.ShowUser)
 		admin.POST("/users", handlers.CreateUser)
 		admin.GET("/users/:id/edit", handlers.ShowEditUserForm)
 		admin.POST("/users/:id/edit", handlers.EditUser)

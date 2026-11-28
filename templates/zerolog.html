@@ -1,4 +1,14 @@
 {{ define "content" }}
+    <div class="mb-3">
+        <button class="btn btn-link p-0" type="button" data-bs-toggle="collapse" data-bs-target="#zerolog-info" aria-expanded="false" aria-controls="zerolog-info">About this page</button>
+        <div class="collapse mt-2" id="zerolog-info">
+            <div class="alert alert-info mb-0" role="note">
+                <p class="mb-1">This page shows structured application logs, including their severity, timestamp, service, message, and any extra JSON details. Use the buttons below to filter by severity.</p>
+                <p class="mb-0">Logs are written to the application output and, when Redis is available, stored in Redis in the <code>app:logs</code> list. Redis keeps up to 1,000 recent <code>info</code> and <code>error</code> entries.</p>
+            </div>
+        </div>
+    </div>
+
     {{ if .error }}
     <div class="alert alert-danger">
         <strong>Error:</strong> {{ .error }}
