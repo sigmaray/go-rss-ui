@@ -34,7 +34,8 @@ func FeedsIndex(c *gin.Context) {
 
 func ShowCreateFeedForm(c *gin.Context) {
 	data := getTemplateData(c, gin.H{
-		"title": "Create New Feed",
+		"title":  "Create New Feed",
+		"active": true,
 	})
 	c.HTML(http.StatusOK, "feeds/create.html", data)
 }
@@ -44,12 +45,15 @@ func CreateFeed(c *gin.Context) {
 	input := validation.FeedInput{
 		URL: c.PostForm("url"),
 	}
+	active := c.PostForm("active") == "true" || c.PostForm("active") == "on"
 
 	// Validate input using validator/v10
 	if err := validation.ValidateStruct(input); err != nil {
 		data := getTemplateData(c, gin.H{
-			"title": "Create New Feed",
-			"error": validation.FormatValidationErrors(err),
+			"title":  "Create New Feed",
+			"error":  validation.FormatValidationErrors(err),
+			"url":    input.URL,
+			"active": active,
 		})
 		c.HTML(http.StatusBadRequest, "feeds/create.html", data)
 		return
@@ -59,26 +63,34 @@ func CreateFeed(c *gin.Context) {
 	var existingFeed models.Feed
 	if err := database.DB.Where("url = ?", input.URL).First(&existingFeed).Error; err == nil {
 		data := getTemplateData(c, gin.H{
-			"title": "Create New Feed",
-			"error": "Feed URL already exists",
+			"title":  "Create New Feed",
+			"error":  "Feed URL already exists",
+			"url":    input.URL,
+			"active": active,
 		})
 		c.HTML(http.StatusBadRequest, "feeds/create.html", data)
 		return
 	}
 
-	feed := models.Feed{URL: input.URL}
-	if err := database.DB.Create(&feed).Error; err != nil {
+	if err := database.DB.Model(&models.Feed{}).Create(map[string]interface{}{
+		"url":    input.URL,
+		"active": active,
+	}).Error; err != nil {
 		if isUniqueConstraintError(err) {
 			data := getTemplateData(c, gin.H{
-				"title": "Create New Feed",
-				"error": "Feed URL already exists",
+				"title":  "Create New Feed",
+				"error":  "Feed URL already exists",
+				"url":    input.URL,
+				"active": active,
 			})
 			c.HTML(http.StatusBadRequest, "feeds/create.html", data)
 			return
 		}
 		data := getTemplateData(c, gin.H{
-			"title": "Create New Feed",
-			"error": "Failed to create feed: " + err.Error(),
+			"title":  "Create New Feed",
+			"error":  "Failed to create feed: " + err.Error(),
+			"url":    input.URL,
+			"active": active,
 		})
 		c.HTML(http.StatusInternalServerError, "feeds/create.html", data)
 		return
@@ -114,6 +126,7 @@ func ShowEditFeedForm(c *gin.Context) {
 func EditFeed(c *gin.Context) {
 	id := c.Param("id")
 	url := c.PostForm("url")
+	active := c.PostForm("active") == "true" || c.PostForm("active") == "on"
 
 	var feed models.Feed
 	if err := database.DB.First(&feed, id).Error; err != nil {
@@ -127,6 +140,7 @@ func EditFeed(c *gin.Context) {
 	}
 
 	input := validation.FeedInput{URL: url}
+	feed.Active = active
 	if err := validation.ValidateStruct(input); err != nil {
 		data := getTemplateData(c, gin.H{
 			"title": "Edit Feed",
@@ -149,6 +163,7 @@ func EditFeed(c *gin.Context) {
 	}
 
 	feed.URL = input.URL
+	feed.Active = active
 	if err := database.DB.Save(&feed).Error; err != nil {
 		if isUniqueConstraintError(err) {
 			data := getTemplateData(c, gin.H{

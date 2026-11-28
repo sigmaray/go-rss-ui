@@ -23,7 +23,7 @@ func ProcessFeedsWithFilter(includeTest bool) (itemsCreated, itemsUpdated, error
 	ensurePrimaryDatabase()
 
 	var feeds []models.Feed
-	query := database.DB
+	query := database.DB.Where("active = ?", true)
 	if includeTest {
 		query.Find(&feeds)
 	} else {
@@ -73,6 +73,9 @@ func ProcessSingleFeed(feedID uint) (itemsCreated, itemsUpdated int, err error) 
 	var feed models.Feed
 	if err := database.DB.First(&feed, feedID).Error; err != nil {
 		return 0, 0, err
+	}
+	if !feed.Active {
+		return 0, 0, errors.New("feed is inactive")
 	}
 
 	itemsCreated, itemsUpdated, _, err = processFeed(feed)

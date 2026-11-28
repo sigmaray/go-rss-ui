@@ -6,6 +6,11 @@
                     <label for="url" class="form-label">Feed URL:</label>
                     <input type="url" class="form-control" id="url" name="url" value="{{ .feed.URL }}" required>
                 </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="active" name="active" value="true" {{ if .feed.Active }}checked{{ end }}>
+                    <label for="active" class="form-check-label">Active</label>
+                    <div class="form-text">This feed will be fetched only when this checkbox is selected.</div>
+                </div>
                 <div class="mb-3">
                     <button type="submit" class="btn btn-primary">Update Feed</button>
                     <a href="/admin/feeds" class="btn btn-secondary">Cancel</a>

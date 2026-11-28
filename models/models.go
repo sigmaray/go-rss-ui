@@ -50,6 +50,7 @@ func (user *User) CheckPassword(password string) bool {
 type Feed struct {
 	gorm.Model
 	URL                       string `gorm:"uniqueIndex;not null"`
+	Active                    bool   `gorm:"not null;default:true"`
 	Title                     string
 	Description               string
 	LastSuccessfullyFetchedAt *time.Time
