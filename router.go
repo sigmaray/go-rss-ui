@@ -88,6 +88,8 @@ func setupRouter() *gin.Engine {
 		tools.POST("/seed-users", handlers.SeedUsers)
 		tools.POST("/seed-users-and-login", handlers.SeedUsersAndLogin)
 		tools.POST("/seed-feeds", handlers.SeedFeeds)
+		tools.POST("/feeds/disable-all", handlers.DisableAllFeeds)
+		tools.POST("/feeds/enable-all", handlers.EnableAllFeeds)
 		tools.POST("/drop-db", handlers.DropDB)
 		tools.POST("/drop-all-tables", handlers.DropAllTables)
 		tools.POST("/create-db", handlers.CreateDB)

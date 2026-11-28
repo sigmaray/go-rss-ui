@@ -37,3 +37,24 @@ func CommandFetchFeeds() {
 		Int("errors", errorsCount).
 		Msg("Feed fetch completed")
 }
+
+func CommandDisableAllFeeds() {
+	setAllFeedsActive(false)
+}
+
+func CommandEnableAllFeeds() {
+	setAllFeedsActive(true)
+}
+
+func setAllFeedsActive(active bool) {
+	count, err := services.SetAllFeedsActive(active)
+	if err != nil {
+		app.Logger.Fatal().Err(err).Msg("Failed to update feed active status")
+	}
+
+	state := "inactive"
+	if active {
+		state = "active"
+	}
+	app.Logger.Info().Int64("feeds_updated", count).Str("active_status", state).Msg("Updated feed active status")
+}

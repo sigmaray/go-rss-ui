@@ -31,6 +31,10 @@ func runCLICommand() bool {
 		commands.CommandExecuteSQL()
 	case "feeds-fetch":
 		commands.CommandFetchFeeds()
+	case "feeds-disable-all":
+		commands.CommandDisableAllFeeds()
+	case "feeds-enable-all":
+		commands.CommandEnableAllFeeds()
 	case "feeds-seed":
 		commands.CommandSeedFeeds()
 	case "migrate":
@@ -93,6 +97,8 @@ func printAvailableCommands() {
 	fmt.Println("  drop-all-tables   - Drop all tables in the database")
 	fmt.Println("  execute-sql       - Execute SQL query (provide query as argument or via stdin)")
 	fmt.Println("  feeds-fetch       - Fetch and process all RSS feeds")
+	fmt.Println("  feeds-disable-all - Set all feeds inactive")
+	fmt.Println("  feeds-enable-all  - Set all feeds active")
 	fmt.Println("  feeds-seed        - Create default RSS feeds")
 	fmt.Println("  migrate           - Run pending database migrations (goose)")
 	fmt.Println("  migrate-down      - Roll back the last database migration")

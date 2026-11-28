@@ -53,6 +53,16 @@ tasks:
     cmds:
       - "{{.COMPOSE_DEV}} exec -T app go run . users-show"
 
+  dev:docker:feeds:disable-all:
+    desc: Set all development feeds inactive
+    cmds:
+      - "{{.COMPOSE_DEV}} exec -T app go run . feeds-disable-all"
+
+  dev:docker:feeds:enable-all:
+    desc: Set all development feeds active
+    cmds:
+      - "{{.COMPOSE_DEV}} exec -T app go run . feeds-enable-all"
+
   dev:docker:db:dump:
     desc: Save a custom-format dump of the development database
     cmds:
@@ -114,6 +124,16 @@ tasks:
     cmds:
       - "{{.COMPOSE_PROD}} exec -T app ./go-rss-ui users-show"
 
+  prod:docker:feeds:disable-all:
+    desc: Set all feeds on shared production infrastructure inactive
+    cmds:
+      - "{{.COMPOSE_PROD}} exec -T app ./go-rss-ui feeds-disable-all"
+
+  prod:docker:feeds:enable-all:
+    desc: Set all feeds on shared production infrastructure active
+    cmds:
+      - "{{.COMPOSE_PROD}} exec -T app ./go-rss-ui feeds-enable-all"
+
   # Production app with persistent PostgreSQL and Redis managed by Compose.
   prod:docker:with-infra:
     desc: Build and start the app with its own PostgreSQL and Redis
@@ -159,6 +179,16 @@ tasks:
     desc: List users in the bundled production database
     cmds:
       - "{{.COMPOSE_PROD_WITH_INFRA}} exec -T app ./go-rss-ui users-show"
+
+  prod:docker:with-infra:feeds:disable-all:
+    desc: Set all bundled production feeds inactive
+    cmds:
+      - "{{.COMPOSE_PROD_WITH_INFRA}} exec -T app ./go-rss-ui feeds-disable-all"
+
+  prod:docker:with-infra:feeds:enable-all:
+    desc: Set all bundled production feeds active
+    cmds:
+      - "{{.COMPOSE_PROD_WITH_INFRA}} exec -T app ./go-rss-ui feeds-enable-all"
 
   # Local development and Cypress.
   run:

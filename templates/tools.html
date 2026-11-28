@@ -47,6 +47,20 @@
                 </form>
                 <p class="text-muted small mt-2">Creates default RSS feeds (BBC, CNN, Wired)</p>
             </div>
+
+            <div class="mb-3">
+                <form action="/tools/feeds/disable-all" method="post" class="d-inline" onsubmit="return confirm('Set all feeds inactive? They will no longer be fetched.');">
+                    <button type="submit" class="btn btn-warning">Disable all feeds (set inactive)</button>
+                </form>
+                <p class="text-muted small mt-2">Marks every feed inactive so it will not be fetched.</p>
+            </div>
+
+            <div class="mb-3">
+                <form action="/tools/feeds/enable-all" method="post" class="d-inline" onsubmit="return confirm('Set all feeds active? They will be fetched again.');">
+                    <button type="submit" class="btn btn-success">Enable all feeds (set active)</button>
+                </form>
+                <p class="text-muted small mt-2">Marks every feed active so it can be fetched.</p>
+            </div>
         </div>
     </div>
 

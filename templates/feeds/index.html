@@ -16,6 +16,7 @@
                     <th>ID</th>
                     <th>URL</th>
                     <th>Title</th>
+                    <th>Active?</th>
                     <th>Last Successfully Fetched</th>
                     <th>Last Error</th>
                     <th>Last Error At</th>
@@ -29,6 +30,7 @@
                     <td>{{ .ID }}</td>
                     <td>{{ .URL }}</td>
                     <td>{{ .Title }}</td>
+                    <td>{{ if .Active }}<span class="badge bg-success">Yes</span>{{ else }}<span class="badge bg-secondary">No</span>{{ end }}</td>
                     <td>{{ if .LastSuccessfullyFetchedAt }}{{ .LastSuccessfullyFetchedAt.Format "2006-01-02 15:04:05" }}{{ else }}<span class="text-muted">Never</span>{{ end }}</td>
                     <td>{{ if .LastError }}<span class="text-danger small">{{ .LastError }}</span>{{ else }}<span class="text-muted">—</span>{{ end }}</td>
                     <td>{{ if .LastErrorAt }}{{ .LastErrorAt.Format "2006-01-02 15:04:05" }}{{ else }}<span class="text-muted">—</span>{{ end }}</td>

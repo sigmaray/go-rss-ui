@@ -71,3 +71,12 @@ func SeedFeedsWithURLs(feedURLs []string) SeedFeedsResult {
 
 	return result
 }
+
+func SetAllFeedsActive(active bool) (int64, error) {
+	ensurePrimaryDatabase()
+
+	result := database.DB.Model(&models.Feed{}).
+		Where("active <> ?", active).
+		Update("active", active)
+	return result.RowsAffected, result.Error
+}

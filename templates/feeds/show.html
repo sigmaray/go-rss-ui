@@ -15,6 +15,9 @@
                 <dt class="col-sm-3">URL:</dt>
                 <dd class="col-sm-9"><a href="{{ .feed.URL }}" target="_blank" class="text-break">{{ .feed.URL }}</a></dd>
 
+                <dt class="col-sm-3">Active?</dt>
+                <dd class="col-sm-9">{{ if .feed.Active }}<span class="badge bg-success">Yes</span>{{ else }}<span class="badge bg-secondary">No</span>{{ end }}</dd>
+
                 {{ if .feed.Title }}
                 <dt class="col-sm-3">Title:</dt>
                 <dd class="col-sm-9">{{ .feed.Title }}</dd>
