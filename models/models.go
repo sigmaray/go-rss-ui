@@ -51,6 +51,7 @@ type Feed struct {
 	gorm.Model
 	URL                       string `gorm:"uniqueIndex;not null"`
 	Active                    bool   `gorm:"not null;default:true"`
+	CheckIntervalSeconds      *int
 	Title                     string
 	Description               string
 	LastSuccessfullyFetchedAt *time.Time
@@ -58,6 +59,8 @@ type Feed struct {
 	LastErrorAt               *time.Time
 	Items                     []Item `gorm:"foreignKey:FeedID;constraint:OnDelete:CASCADE;"`
 }
+
+const MaxFeedCheckIntervalSeconds = 2_147_483_647
 
 type Item struct {
 	gorm.Model

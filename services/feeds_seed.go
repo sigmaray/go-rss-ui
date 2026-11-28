@@ -69,6 +69,9 @@ func SeedFeedsWithURLs(feedURLs []string) SeedFeedsResult {
 		}
 	}
 
+	if result.Created > 0 {
+		NotifyFeedScheduleChanged()
+	}
 	return result
 }
 
@@ -78,5 +81,8 @@ func SetAllFeedsActive(active bool) (int64, error) {
 	result := database.DB.Model(&models.Feed{}).
 		Where("active <> ?", active).
 		Update("active", active)
+	if result.Error == nil && result.RowsAffected > 0 {
+		NotifyFeedScheduleChanged()
+	}
 	return result.RowsAffected, result.Error
 }

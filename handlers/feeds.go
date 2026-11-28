@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
@@ -34,8 +36,9 @@ func FeedsIndex(c *gin.Context) {
 
 func ShowCreateFeedForm(c *gin.Context) {
 	data := getTemplateData(c, gin.H{
-		"title":  "Create New Feed",
-		"active": true,
+		"title":                "Create New Feed",
+		"active":               true,
+		"checkIntervalSeconds": "",
 	})
 	c.HTML(http.StatusOK, "feeds/create.html", data)
 }
@@ -46,14 +49,28 @@ func CreateFeed(c *gin.Context) {
 		URL: c.PostForm("url"),
 	}
 	active := c.PostForm("active") == "true" || c.PostForm("active") == "on"
+	checkIntervalValue := strings.TrimSpace(c.PostForm("check_interval_seconds"))
+	checkInterval, intervalErr := parseOptionalFeedCheckInterval(checkIntervalValue)
+	if intervalErr != nil {
+		data := getTemplateData(c, gin.H{
+			"title":                "Create New Feed",
+			"error":                intervalErr.Error(),
+			"url":                  input.URL,
+			"active":               active,
+			"checkIntervalSeconds": checkIntervalValue,
+		})
+		c.HTML(http.StatusBadRequest, "feeds/create.html", data)
+		return
+	}
 
 	// Validate input using validator/v10
 	if err := validation.ValidateStruct(input); err != nil {
 		data := getTemplateData(c, gin.H{
-			"title":  "Create New Feed",
-			"error":  validation.FormatValidationErrors(err),
-			"url":    input.URL,
-			"active": active,
+			"title":                "Create New Feed",
+			"error":                validation.FormatValidationErrors(err),
+			"url":                  input.URL,
+			"active":               active,
+			"checkIntervalSeconds": checkIntervalValue,
 		})
 		c.HTML(http.StatusBadRequest, "feeds/create.html", data)
 		return
@@ -63,38 +80,47 @@ func CreateFeed(c *gin.Context) {
 	var existingFeed models.Feed
 	if err := database.DB.Where("url = ?", input.URL).First(&existingFeed).Error; err == nil {
 		data := getTemplateData(c, gin.H{
-			"title":  "Create New Feed",
-			"error":  "Feed URL already exists",
-			"url":    input.URL,
-			"active": active,
+			"title":                "Create New Feed",
+			"error":                "Feed URL already exists",
+			"url":                  input.URL,
+			"active":               active,
+			"checkIntervalSeconds": checkIntervalValue,
 		})
 		c.HTML(http.StatusBadRequest, "feeds/create.html", data)
 		return
 	}
 
+	var checkIntervalDBValue interface{}
+	if checkInterval != nil {
+		checkIntervalDBValue = *checkInterval
+	}
 	if err := database.DB.Model(&models.Feed{}).Create(map[string]interface{}{
-		"url":    input.URL,
-		"active": active,
+		"url":                    input.URL,
+		"active":                 active,
+		"check_interval_seconds": checkIntervalDBValue,
 	}).Error; err != nil {
 		if isUniqueConstraintError(err) {
 			data := getTemplateData(c, gin.H{
-				"title":  "Create New Feed",
-				"error":  "Feed URL already exists",
-				"url":    input.URL,
-				"active": active,
+				"title":                "Create New Feed",
+				"error":                "Feed URL already exists",
+				"url":                  input.URL,
+				"active":               active,
+				"checkIntervalSeconds": checkIntervalValue,
 			})
 			c.HTML(http.StatusBadRequest, "feeds/create.html", data)
 			return
 		}
 		data := getTemplateData(c, gin.H{
-			"title":  "Create New Feed",
-			"error":  "Failed to create feed: " + err.Error(),
-			"url":    input.URL,
-			"active": active,
+			"title":                "Create New Feed",
+			"error":                "Failed to create feed: " + err.Error(),
+			"url":                  input.URL,
+			"active":               active,
+			"checkIntervalSeconds": checkIntervalValue,
 		})
 		c.HTML(http.StatusInternalServerError, "feeds/create.html", data)
 		return
 	}
+	services.NotifyFeedScheduleChanged()
 
 	session := sessions.Default(c)
 	addFlashSuccess(session, "Feed created successfully")
@@ -117,8 +143,9 @@ func ShowEditFeedForm(c *gin.Context) {
 	}
 
 	data := getTemplateData(c, gin.H{
-		"title": "Edit Feed",
-		"feed":  feed,
+		"title":                "Edit Feed",
+		"feed":                 feed,
+		"checkIntervalSeconds": formatOptionalFeedCheckInterval(feed.CheckIntervalSeconds),
 	})
 	c.HTML(http.StatusOK, "feeds/edit.html", data)
 }
@@ -127,6 +154,7 @@ func EditFeed(c *gin.Context) {
 	id := c.Param("id")
 	url := c.PostForm("url")
 	active := c.PostForm("active") == "true" || c.PostForm("active") == "on"
+	checkIntervalValue := strings.TrimSpace(c.PostForm("check_interval_seconds"))
 
 	var feed models.Feed
 	if err := database.DB.First(&feed, id).Error; err != nil {
@@ -141,11 +169,23 @@ func EditFeed(c *gin.Context) {
 
 	input := validation.FeedInput{URL: url}
 	feed.Active = active
+	checkInterval, intervalErr := parseOptionalFeedCheckInterval(checkIntervalValue)
+	if intervalErr != nil {
+		data := getTemplateData(c, gin.H{
+			"title":                "Edit Feed",
+			"error":                intervalErr.Error(),
+			"feed":                 feed,
+			"checkIntervalSeconds": checkIntervalValue,
+		})
+		c.HTML(http.StatusBadRequest, "feeds/edit.html", data)
+		return
+	}
 	if err := validation.ValidateStruct(input); err != nil {
 		data := getTemplateData(c, gin.H{
-			"title": "Edit Feed",
-			"error": validation.FormatValidationErrors(err),
-			"feed":  feed,
+			"title":                "Edit Feed",
+			"error":                validation.FormatValidationErrors(err),
+			"feed":                 feed,
+			"checkIntervalSeconds": checkIntervalValue,
 		})
 		c.HTML(http.StatusBadRequest, "feeds/edit.html", data)
 		return
@@ -154,9 +194,10 @@ func EditFeed(c *gin.Context) {
 	var existingFeed models.Feed
 	if err := database.DB.Where("url = ? AND id != ?", input.URL, id).First(&existingFeed).Error; err == nil {
 		data := getTemplateData(c, gin.H{
-			"title": "Edit Feed",
-			"error": "Feed URL already exists",
-			"feed":  feed,
+			"title":                "Edit Feed",
+			"error":                "Feed URL already exists",
+			"feed":                 feed,
+			"checkIntervalSeconds": checkIntervalValue,
 		})
 		c.HTML(http.StatusBadRequest, "feeds/edit.html", data)
 		return
@@ -164,29 +205,51 @@ func EditFeed(c *gin.Context) {
 
 	feed.URL = input.URL
 	feed.Active = active
+	feed.CheckIntervalSeconds = checkInterval
 	if err := database.DB.Save(&feed).Error; err != nil {
 		if isUniqueConstraintError(err) {
 			data := getTemplateData(c, gin.H{
-				"title": "Edit Feed",
-				"error": "Feed URL already exists",
-				"feed":  feed,
+				"title":                "Edit Feed",
+				"error":                "Feed URL already exists",
+				"feed":                 feed,
+				"checkIntervalSeconds": checkIntervalValue,
 			})
 			c.HTML(http.StatusBadRequest, "feeds/edit.html", data)
 			return
 		}
 		data := getTemplateData(c, gin.H{
-			"title": "Edit Feed",
-			"error": "Failed to update feed: " + err.Error(),
-			"feed":  feed,
+			"title":                "Edit Feed",
+			"error":                "Failed to update feed: " + err.Error(),
+			"feed":                 feed,
+			"checkIntervalSeconds": checkIntervalValue,
 		})
 		c.HTML(http.StatusInternalServerError, "feeds/edit.html", data)
 		return
 	}
+	services.NotifyFeedScheduleChanged()
 
 	session := sessions.Default(c)
 	addFlashSuccess(session, "Feed updated successfully")
 	saveSession(session)
 	c.Redirect(http.StatusFound, "/admin/feeds")
+}
+
+func parseOptionalFeedCheckInterval(value string) (*int, error) {
+	if value == "" {
+		return nil, nil
+	}
+	interval, err := strconv.Atoi(value)
+	if err != nil || interval < 1 || interval > models.MaxFeedCheckIntervalSeconds {
+		return nil, fmt.Errorf("Check interval must be a whole number between 1 and %d seconds", models.MaxFeedCheckIntervalSeconds)
+	}
+	return &interval, nil
+}
+
+func formatOptionalFeedCheckInterval(interval *int) string {
+	if interval == nil {
+		return ""
+	}
+	return strconv.Itoa(*interval)
 }
 
 func FetchSingleFeed(c *gin.Context) {
@@ -234,6 +297,7 @@ func DeleteFeed(c *gin.Context) {
 		c.Redirect(http.StatusFound, "/admin/feeds")
 		return
 	}
+	services.NotifyFeedScheduleChanged()
 
 	addFlashSuccess(session, "Feed deleted successfully")
 	saveSession(session)
@@ -251,6 +315,7 @@ func DeleteAllFeeds(c *gin.Context) {
 		c.Redirect(http.StatusFound, "/admin/feeds")
 		return
 	}
+	services.NotifyFeedScheduleChanged()
 
 	addFlashSuccess(session, "All feeds deleted successfully")
 	saveSession(session)

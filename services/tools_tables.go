@@ -21,6 +21,7 @@ func ClearAllCoreTables() error {
 			return err
 		}
 	}
+	NotifyFeedScheduleChanged()
 
 	return nil
 }
@@ -33,5 +34,9 @@ func ClearCoreTable(tableName string) error {
 		return fmt.Errorf("invalid table name. allowed tables: users, feeds, items")
 	}
 
-	return database.DB.Exec(query).Error
+	err := database.DB.Exec(query).Error
+	if err == nil && strings.EqualFold(tableName, "feeds") {
+		NotifyFeedScheduleChanged()
+	}
+	return err
 }

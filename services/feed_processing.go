@@ -24,11 +24,50 @@ func ProcessFeedsWithFilter(includeTest bool) (itemsCreated, itemsUpdated, error
 	var feeds []models.Feed
 	query := database.DB.Where("active = ?", true)
 	if includeTest {
-		query.Find(&feeds)
+		query = query.Find(&feeds)
 	} else {
-		query.Where("url NOT LIKE ?", "%/test_feeds/%").Find(&feeds)
+		query = query.Where("url NOT LIKE ?", "%/test_feeds/%").Find(&feeds)
+	}
+	if query.Error != nil {
+		app.Logger.Error().Err(query.Error).Msg("Failed to load feeds for fetch")
+		return 0, 0, 1
 	}
 
+	if len(feeds) == 0 {
+		return 0, 0, 0
+	}
+	return processFeeds(feeds)
+}
+
+func ProcessDueFeeds(includeTest bool) (itemsCreated, itemsUpdated, errorsCount int) {
+	ensurePrimaryDatabase()
+
+	var feeds []models.Feed
+	query := database.DB.Where("active = ?", true)
+	if !includeTest {
+		query = query.Where("url NOT LIKE ?", "%/test_feeds/%")
+	}
+	if err := query.Find(&feeds).Error; err != nil {
+		app.Logger.Error().Err(err).Msg("Failed to load feeds for scheduled fetch")
+		return 0, 0, 1
+	}
+
+	now := time.Now()
+	globalInterval := GetFeedFetchIntervalSeconds()
+	dueFeeds := make([]models.Feed, 0, len(feeds))
+	for _, feed := range feeds {
+		lastAttempt := feed.LastSuccessfullyFetchedAt
+		if feed.LastErrorAt != nil && (lastAttempt == nil || feed.LastErrorAt.After(*lastAttempt)) {
+			lastAttempt = feed.LastErrorAt
+		}
+		if lastAttempt == nil || now.Sub(*lastAttempt) >= time.Duration(feedCheckIntervalSeconds(feed, globalInterval))*time.Second {
+			dueFeeds = append(dueFeeds, feed)
+		}
+	}
+	return processFeeds(dueFeeds)
+}
+
+func processFeeds(feeds []models.Feed) (itemsCreated, itemsUpdated, errorsCount int) {
 	if len(feeds) == 0 {
 		return 0, 0, 0
 	}
@@ -66,6 +105,31 @@ func ProcessFeedsWithFilter(includeTest bool) (itemsCreated, itemsUpdated, error
 	return itemsCreated, itemsUpdated, errorsCount
 }
 
+func NextFeedFetchIntervalSeconds() int {
+	globalInterval := GetFeedFetchIntervalSeconds()
+
+	var feeds []models.Feed
+	if err := database.DB.Select("check_interval_seconds").Where("active = ?", true).Find(&feeds).Error; err != nil {
+		app.Logger.Error().Err(err).Msg("Failed to load per-feed intervals; using global fetch interval")
+		return globalInterval
+	}
+
+	interval := globalInterval
+	for _, feed := range feeds {
+		if feed.CheckIntervalSeconds != nil && *feed.CheckIntervalSeconds >= 1 && *feed.CheckIntervalSeconds <= models.MaxFeedCheckIntervalSeconds && *feed.CheckIntervalSeconds < interval {
+			interval = *feed.CheckIntervalSeconds
+		}
+	}
+	return interval
+}
+
+func feedCheckIntervalSeconds(feed models.Feed, globalInterval int) int {
+	if feed.CheckIntervalSeconds == nil || *feed.CheckIntervalSeconds < 1 || *feed.CheckIntervalSeconds > models.MaxFeedCheckIntervalSeconds {
+		return globalInterval
+	}
+	return *feed.CheckIntervalSeconds
+}
+
 func ProcessSingleFeed(feedID uint) (itemsCreated, itemsUpdated int, err error) {
 	ensurePrimaryDatabase()
 
@@ -90,9 +154,9 @@ func StartBackgroundFeedFetcher() {
 		Int("errors", errorsCount).
 		Msg("Initial feed fetch completed")
 
-	intervalUpdates := FeedFetchIntervalUpdates()
+	intervalUpdates := FeedScheduleUpdates()
 	for {
-		interval := GetFeedFetchIntervalSeconds()
+		interval := NextFeedFetchIntervalSeconds()
 		timer := time.NewTimer(time.Duration(interval) * time.Second)
 		select {
 		case <-timer.C:
@@ -106,7 +170,7 @@ func StartBackgroundFeedFetcher() {
 			continue
 		}
 		app.Logger.Info().Msg("Background feed fetch started")
-		itemsCreated, itemsUpdated, errorsCount = ProcessAllFeeds()
+		itemsCreated, itemsUpdated, errorsCount = ProcessDueFeeds(true)
 		app.Logger.Info().
 			Int("items_created", itemsCreated).
 			Int("items_updated", itemsUpdated).

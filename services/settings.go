@@ -13,7 +13,7 @@ const (
 	maxFeedFetchIntervalSeconds     = 2_147_483_647
 )
 
-var feedFetchIntervalUpdates = make(chan struct{}, 1)
+var feedScheduleUpdates = make(chan struct{}, 1)
 
 func GetFeedFetchIntervalSeconds() int {
 	ensurePrimaryDatabase()
@@ -29,8 +29,15 @@ func GetFeedFetchIntervalSeconds() int {
 	return settings.FeedFetchIntervalSeconds
 }
 
-func FeedFetchIntervalUpdates() <-chan struct{} {
-	return feedFetchIntervalUpdates
+func FeedScheduleUpdates() <-chan struct{} {
+	return feedScheduleUpdates
+}
+
+func NotifyFeedScheduleChanged() {
+	select {
+	case feedScheduleUpdates <- struct{}{}:
+	default:
+	}
 }
 
 func UpdateFeedFetchIntervalSeconds(seconds int) error {
@@ -51,9 +58,6 @@ func UpdateFeedFetchIntervalSeconds(seconds int) error {
 			return err
 		}
 	}
-	select {
-	case feedFetchIntervalUpdates <- struct{}{}:
-	default:
-	}
+	NotifyFeedScheduleChanged()
 	return nil
 }
