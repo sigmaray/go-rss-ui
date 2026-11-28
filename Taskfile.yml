@@ -7,6 +7,11 @@ vars:
   DB_DUMP_FILE: '{{.DB_DUMP_FILE | default (printf "dumps/go-rss-ui-%s.dump" (now | date "2006-01-02_150405"))}}'
 
 tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list-all
+
   # Development environment with the app and bundled PostgreSQL / Redis.
   dev:docker:
     desc: Build and run the development app and infrastructure
@@ -37,6 +42,38 @@ tasks:
     desc: Apply pending migrations to the development database
     cmds:
       - "{{.COMPOSE_DEV}} exec -T app go run . migrate"
+
+  dev:docker:db:create:
+    desc: Create the development database if it does not exist
+    cmds:
+      - "{{.COMPOSE_DEV}} exec -T app go run . db-create"
+
+  dev:docker:db:automigrate:
+    desc: Apply pending migrations to the development database
+    cmds:
+      - "{{.COMPOSE_DEV}} exec -T app go run . automigrate"
+
+  dev:docker:db:drop-all-tables:
+    desc: Drop all tables in the development database
+    cmds:
+      - "{{.COMPOSE_DEV}} exec -T app go run . drop-all-tables"
+
+  dev:docker:db:generate-structure-sql:
+    desc: Save the development database schema to structure.sql
+    cmds:
+      - '{{.COMPOSE_DEV}} exec -T postgres pg_dump -U "${GO_RSS_UI_DB_USER:-postgres}" -d "${GO_RSS_UI_DB_NAME:-go_rss_ui}" --schema-only --no-owner --no-privileges --format=plain > structure.sql'
+
+  dev:docker:db:execute-sql:
+    desc: Execute SQL against development DB; pass a query after -- or omit it to be prompted
+    env:
+      SQL: '{{join " " .CLI_ARGS_LIST}}'
+    cmds:
+      - |
+        if [ -n "$SQL" ]; then
+          {{.COMPOSE_DEV}} exec -T -e SQL app go run . execute-sql "$SQL"
+        else
+          {{.COMPOSE_DEV}} exec app go run . execute-sql
+        fi
 
   dev:docker:users:create:
     desc: Interactively create a user in the development database
@@ -109,6 +146,38 @@ tasks:
     cmds:
       - "{{.COMPOSE_PROD}} run --rm --no-deps --entrypoint ./go-rss-ui app migrate"
 
+  prod:docker:db:create:
+    desc: Create the production database if it does not exist
+    cmds:
+      - "{{.COMPOSE_PROD}} run --rm --no-deps --entrypoint ./go-rss-ui app db-create"
+
+  prod:docker:db:automigrate:
+    desc: Apply pending migrations to the shared production database
+    cmds:
+      - "{{.COMPOSE_PROD}} run --rm --no-deps --entrypoint ./go-rss-ui app automigrate"
+
+  prod:docker:db:drop-all-tables:
+    desc: Drop all tables in the shared production database
+    cmds:
+      - "{{.COMPOSE_PROD}} run --rm --no-deps --entrypoint ./go-rss-ui app drop-all-tables"
+
+  prod:docker:db:generate-structure-sql:
+    desc: Save the shared production database schema to structure.sql
+    cmds:
+      - '{{.COMPOSE_PROD}} run --rm --no-deps --entrypoint /bin/sh app -c "./go-rss-ui db-dump-structure >/dev/null && cat structure.sql" > structure.sql'
+
+  prod:docker:db:execute-sql:
+    desc: Execute SQL against shared production DB; pass a query after -- or omit it to be prompted
+    env:
+      SQL: '{{join " " .CLI_ARGS_LIST}}'
+    cmds:
+      - |
+        if [ -n "$SQL" ]; then
+          {{.COMPOSE_PROD}} exec -T -e SQL app ./go-rss-ui execute-sql "$SQL"
+        else
+          {{.COMPOSE_PROD}} exec app ./go-rss-ui execute-sql
+        fi
+
   prod:docker:users:create:
     desc: Interactively create a user in the production database
     cmds:
@@ -165,6 +234,38 @@ tasks:
     cmds:
       - "{{.COMPOSE_PROD_WITH_INFRA}} run --rm --no-deps --entrypoint ./go-rss-ui app migrate"
 
+  prod:docker:with-infra:db:create:
+    desc: Create the bundled production database if it does not exist
+    cmds:
+      - "{{.COMPOSE_PROD_WITH_INFRA}} run --rm --no-deps --entrypoint ./go-rss-ui app db-create"
+
+  prod:docker:with-infra:db:automigrate:
+    desc: Apply pending migrations to the bundled production database
+    cmds:
+      - "{{.COMPOSE_PROD_WITH_INFRA}} run --rm --no-deps --entrypoint ./go-rss-ui app automigrate"
+
+  prod:docker:with-infra:db:drop-all-tables:
+    desc: Drop all tables in the bundled production database
+    cmds:
+      - "{{.COMPOSE_PROD_WITH_INFRA}} run --rm --no-deps --entrypoint ./go-rss-ui app drop-all-tables"
+
+  prod:docker:with-infra:db:generate-structure-sql:
+    desc: Save the bundled production database schema to structure.sql
+    cmds:
+      - '{{.COMPOSE_PROD_WITH_INFRA}} run --rm --no-deps --entrypoint /bin/sh app -c "./go-rss-ui db-dump-structure >/dev/null && cat structure.sql" > structure.sql'
+
+  prod:docker:with-infra:db:execute-sql:
+    desc: Execute SQL against bundled production DB; pass a query after -- or omit it to be prompted
+    env:
+      SQL: '{{join " " .CLI_ARGS_LIST}}'
+    cmds:
+      - |
+        if [ -n "$SQL" ]; then
+          {{.COMPOSE_PROD_WITH_INFRA}} exec -T -e SQL app ./go-rss-ui execute-sql "$SQL"
+        else
+          {{.COMPOSE_PROD_WITH_INFRA}} exec app ./go-rss-ui execute-sql
+        fi
+
   prod:docker:with-infra:users:create:
     desc: Interactively create a user in the bundled production database
     cmds:
@@ -200,6 +301,38 @@ tasks:
     desc: Apply pending migrations using local PostgreSQL connection settings
     cmds:
       - go run . migrate
+
+  db:create:
+    desc: Create the application database if it does not exist
+    cmds:
+      - go run . db-create
+
+  db:automigrate:
+    desc: Apply pending database migrations
+    cmds:
+      - go run . automigrate
+
+  db:drop-all-tables:
+    desc: Drop all tables in the application database
+    cmds:
+      - go run . drop-all-tables
+
+  db:generate-structure-sql:
+    desc: Generate structure.sql from the application database schema
+    cmds:
+      - go run . db-dump-structure
+
+  db:execute-sql:
+    desc: Execute SQL; pass a query after -- or omit it to be prompted
+    env:
+      SQL: '{{join " " .CLI_ARGS_LIST}}'
+    cmds:
+      - |
+        if [ -n "$SQL" ]; then
+          go run . execute-sql "$SQL"
+        else
+          go run . execute-sql
+        fi
 
   test:
     desc: Run Go tests
