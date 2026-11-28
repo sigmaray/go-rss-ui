@@ -138,7 +138,7 @@ func GetServerPort() string {
 		log.Printf("Warning: Invalid GO_RSS_UI_PORT value '%s', using default 8082", value)
 		return "8082"
 	}
-	return value
+	return strconv.Itoa(port)
 }
 
 // IsProduction returns true when the app is running in production mode.

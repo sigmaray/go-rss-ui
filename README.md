@@ -69,9 +69,13 @@ The easiest way to run the application is using Docker Compose:
    ```
 
 2. Start the application (choose one compose file):
-   - Local dev (bundled Postgres + Redis):
+   - Production-like stack with persistent Postgres + Redis managed by Compose:
      ```bash
      docker compose -f docker-compose.with-infra.yml up -d
+     ```
+   - Local development stack with source mounted into the app and live reload:
+     ```bash
+     docker compose -f docker-compose.dev.yml up -d
      ```
    - Production (expects external infra network + shared Postgres/Redis):
      ```bash
