@@ -15,16 +15,16 @@ describe('Test Feeds Fetch', () => {
     // Create first test feed using direct form submission
     cy.visit('/admin/feeds/new')
     cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/test1.xml')
-    cy.get('form[action="/admin/feeds"]').submit()
-    cy.url({ timeout: 10000 }).should('include', '/admin/feeds')
+    cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
+    cy.location('pathname', { timeout: 10000 }).should('eq', '/admin/feeds')
     
     cy.get('.alert-success').should('contain', 'Feed created successfully')    
     
     // Create second test feed
     cy.visit('/admin/feeds/new')
     cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/test2.xml')
-    cy.get('form[action="/admin/feeds"]').submit()
-    cy.url({ timeout: 10000 }).should('include', '/admin/feeds')
+    cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
+    cy.location('pathname', { timeout: 10000 }).should('eq', '/admin/feeds')
     
     cy.get('.alert-success').should('contain', 'Feed created successfully')
     
@@ -126,15 +126,15 @@ describe('Test Feeds Fetch', () => {
     // Create feed with 404 error
     cy.visit('/admin/feeds/new')
     cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/error404.xml')
-    cy.get('form[action="/admin/feeds"]').submit()
-    cy.url({ timeout: 10000 }).should('include', '/admin/feeds')
+    cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
+    cy.location('pathname', { timeout: 10000 }).should('eq', '/admin/feeds')
     cy.get('.alert-success').should('contain', 'Feed created successfully')
     
     // Create feed with 500 error
     cy.visit('/admin/feeds/new')
     cy.get('input[name="url"]').type(Cypress.config('baseUrl') + '/test_feeds/error500.xml')
-    cy.get('form[action="/admin/feeds"]').submit()
-    cy.url({ timeout: 10000 }).should('include', '/admin/feeds')
+    cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
+    cy.location('pathname', { timeout: 10000 }).should('eq', '/admin/feeds')
     cy.get('.alert-success').should('contain', 'Feed created successfully')
     
     // Verify feeds are created
@@ -151,11 +151,11 @@ describe('Test Feeds Fetch', () => {
     
     // Verify error is displayed for 404 feed
     cy.contains('table tbody tr', 'error404.xml').within(() => {
-      // Check that Last Error column (5th td, index 4) contains error text
-      cy.get('td').eq(4).should('not.contain', '—').should('not.be.empty')
-      // Check that Last Error At column (6th td, index 5) contains timestamp
-      cy.get('td').eq(5).should('not.contain', '—')
-      cy.get('td').eq(5).invoke('text').then((text) => {
+      // Check that Last Error column (6th td, index 5) contains error text
+      cy.get('td').eq(5).should('not.contain', '—').should('not.be.empty')
+      // Check that Last Error At column (7th td, index 6) contains timestamp
+      cy.get('td').eq(6).should('not.contain', '—')
+      cy.get('td').eq(6).invoke('text').then((text) => {
         expect(text.trim()).to.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)
       })
     })
@@ -170,18 +170,18 @@ describe('Test Feeds Fetch', () => {
     
     // Verify error is displayed for 500 feed
     cy.contains('table tbody tr', 'error500.xml').within(() => {
-      // Check that Last Error column (5th td, index 4) contains error text
-      cy.get('td').eq(4).should('not.contain', '—').should('not.be.empty')
-      // Check that Last Error At column (6th td, index 5) contains timestamp
-      cy.get('td').eq(5).should('not.contain', '—')
-      cy.get('td').eq(5).invoke('text').then((text) => {
+      // Check that Last Error column (6th td, index 5) contains error text
+      cy.get('td').eq(5).should('not.contain', '—').should('not.be.empty')
+      // Check that Last Error At column (7th td, index 6) contains timestamp
+      cy.get('td').eq(6).should('not.contain', '—')
+      cy.get('td').eq(6).invoke('text').then((text) => {
         expect(text.trim()).to.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)
       })
     })
     
     // Verify that error messages contain relevant information
     cy.contains('table tbody tr', 'error404.xml').within(() => {
-      cy.get('td').eq(4).invoke('text').then((errorText) => {
+      cy.get('td').eq(5).invoke('text').then((errorText) => {
         // Error should mention 404 or Not Found
         expect(errorText.toLowerCase()).to.satisfy((text) => {
           return text.includes('404') || text.includes('not found') || text.includes('error')
@@ -190,7 +190,7 @@ describe('Test Feeds Fetch', () => {
     })
     
     cy.contains('table tbody tr', 'error500.xml').within(() => {
-      cy.get('td').eq(4).invoke('text').then((errorText) => {
+      cy.get('td').eq(5).invoke('text').then((errorText) => {
         // Error should mention 500 or Internal Server Error
         expect(errorText.toLowerCase()).to.satisfy((text) => {
           return text.includes('500') || text.includes('internal server error') || text.includes('error')

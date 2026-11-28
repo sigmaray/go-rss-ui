@@ -17,6 +17,7 @@ describe('Feed Management', () => {
       cy.get('table thead tr').should('contain', 'ID')
       cy.get('table thead tr').should('contain', 'URL')
       cy.get('table thead tr').should('contain', 'Title')
+      cy.get('table thead tr').should('contain', 'Active?')
       cy.get('table thead tr').should('contain', 'Created At')
       cy.get('table thead tr').should('contain', 'Actions')
     })
@@ -35,8 +36,58 @@ describe('Feed Management', () => {
       cy.url().should('include', '/admin/feeds/new')
       cy.get('h1').contains('Create New Feed').should('be.visible')
       cy.get('input[name="url"]').should('be.visible')
+      cy.get('input[name="active"]').should('be.checked')
+      cy.get('input[name="check_interval_seconds"]').should('have.value', '')
+      cy.contains('.form-text', 'Leave empty to use the global fetch interval from Settings.').should('be.visible')
       cy.get('form[action="/admin/feeds"] button[type="submit"]').should('be.visible').should('contain', 'Create Feed')
       cy.get('form[action="/admin/feeds"] a[href="/admin/feeds"]').should('be.visible').should('contain', 'Cancel')
+    })
+
+    it('should save inactive state and an optional check interval, then update both', () => {
+      const feedUrl = `https://example.com/interval_${Date.now()}.xml`
+
+      cy.visit('/admin/feeds/new')
+      cy.get('input[name="url"]').type(feedUrl)
+      cy.get('input[name="active"]').uncheck()
+      cy.get('input[name="check_interval_seconds"]').type('17')
+      cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
+      cy.location('pathname').should('eq', '/admin/feeds')
+
+      cy.contains('tbody tr', feedUrl).within(() => {
+        cy.get('td').eq(3).should('contain', 'No')
+      })
+      cy.contains('tbody tr', feedUrl).find('td').first().invoke('text').then((id) => {
+        cy.visit(`/admin/feeds/${id.trim()}`)
+      })
+
+      cy.contains('dt', 'Active?').next('dd').should('contain', 'No')
+      cy.visit('/admin/feeds')
+      cy.contains('tbody tr', feedUrl).find('a[href*="/edit"]').click()
+      cy.get('input[name="active"]').should('not.be.checked')
+      cy.get('input[name="check_interval_seconds"]').should('have.value', '17')
+
+      cy.get('input[name="active"]').check()
+      cy.get('input[name="check_interval_seconds"]').clear()
+      cy.get('form[action*="/edit"] button[type="submit"]').click()
+      cy.location('pathname').should('eq', '/admin/feeds')
+      cy.contains('tbody tr', feedUrl).find('td').eq(3).should('contain', 'Yes')
+      cy.contains('tbody tr', feedUrl).find('a[href*="/edit"]').click()
+      cy.get('input[name="active"]').should('be.checked')
+      cy.get('input[name="check_interval_seconds"]').should('have.value', '')
+    })
+
+    it('should not manually fetch an inactive feed', () => {
+      const feedUrl = `${Cypress.config('baseUrl')}/test_feeds/error404.xml`
+
+      cy.visit('/admin/feeds/new')
+      cy.get('input[name="url"]').type(feedUrl)
+      cy.get('input[name="active"]').uncheck()
+      cy.get('form[action="/admin/feeds"] button[type="submit"]').click()
+      cy.location('pathname').should('eq', '/admin/feeds')
+
+      cy.contains('tbody tr', 'error404.xml').find('form[action*="/fetch"] button').click()
+      cy.get('.alert-danger').should('contain', 'feed is inactive')
+      cy.contains('tbody tr', 'error404.xml').find('td').eq(5).should('contain', '—')
     })
 
     it('should create a new feed successfully', () => {

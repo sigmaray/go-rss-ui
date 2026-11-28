@@ -59,10 +59,12 @@ npm test:headed
 | `cypress/e2e/health.cy.js` | Uptime probes (`HEAD /`, `GET`/`HEAD /health`) — no DB setup |
 | `cypress/e2e/auth.cy.js` | Authentication (login, logout, redirects, invalid credentials) |
 | `cypress/e2e/admin.cy.js` | Admin panel (users table, logout button) |
-| `cypress/e2e/feeds.cy.js` | Feed CRUD (create, edit, delete), validation, bulk delete |
+| `cypress/e2e/feeds.cy.js` | Feed CRUD, active state, optional per-feed interval, validation, bulk delete |
 | `cypress/e2e/items.cy.js` | Items list/detail, empty state, bulk delete |
+| `cypress/e2e/settings.cy.js` | Global feed fetch interval settings, validation, and connection string examples on `/admin/info` |
 | `cypress/e2e/user_management.cy.js` | User CRUD, validation, uniqueness |
 | `cypress/e2e/test_feeds.cy.js` | Fetching items from test feeds, item links on home page, fetch error handling |
+| `cypress/e2e/tools.cy.js` | `/tools` actions to disable and enable all feeds |
 | `cypress/e2e/integration.cy.js` | Full login/logout journey, failed login retry |
 | `cypress/e2e/api.cy.js` | REST API (`/api/v1`): auth, users, feeds, items CRUD, fetch, Swagger |
 
@@ -97,7 +99,7 @@ Defined in `cypress/support/commands.js`:
 | `cy.apiLogout()` | Log out via `POST /api/v1/auth/logout` |
 | `cy.apiRequest(options)` | HTTP request to API; `url` may be absolute (`/api/v1/...`) or relative (`users`) |
 
-Tool commands accept HTTP `200` or `302` responses (the Go handlers may redirect to `/tools`).
+Tool commands accept HTTP `200` or `302` responses (the Go handlers may redirect to `/tools`). The tools spec verifies the bulk feed status actions; the settings spec verifies the global polling interval and that `/admin/info` documents PostgreSQL and Redis URL examples.
 
 ## Test Data
 
