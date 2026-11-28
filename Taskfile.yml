@@ -14,12 +14,12 @@ tasks:
 
   # Development environment with the app and bundled PostgreSQL / Redis.
   dev:docker:
-    desc: Build and run the development app and infrastructure
+    desc: Build and run the development app with Air hot reload and infrastructure
     cmds:
       - "{{.COMPOSE_DEV}} up --build"
 
   dev:docker:up:
-    desc: Start the development app and infrastructure in the background
+    desc: Start the development app with Air hot reload and infrastructure in the background
     cmds:
       - "{{.COMPOSE_DEV}} up -d --build --wait"
 

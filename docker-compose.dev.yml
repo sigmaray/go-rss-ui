@@ -35,7 +35,9 @@ services:
       - app
 
   app:
-    image: golang:1.25-alpine
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
     working_dir: /workspace
     depends_on:
       postgres:
@@ -67,7 +69,7 @@ services:
       - .:/workspace
       - go-build-cache:/root/.cache/go-build
       - go-mod-cache:/go/pkg/mod
-    command: ["go", "run", ".", "server"]
+    command: ["air", "-c", ".air.toml"]
     networks:
       - app
 
