@@ -240,7 +240,7 @@ func parseOptionalFeedCheckInterval(value string) (*int, error) {
 	}
 	interval, err := strconv.Atoi(value)
 	if err != nil || interval < 1 || interval > models.MaxFeedCheckIntervalSeconds {
-		return nil, fmt.Errorf("Check interval must be a whole number between 1 and %d seconds", models.MaxFeedCheckIntervalSeconds)
+		return nil, fmt.Errorf("check interval must be a whole number between 1 and %d seconds", models.MaxFeedCheckIntervalSeconds)
 	}
 	return &interval, nil
 }
