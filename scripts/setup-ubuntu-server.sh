@@ -147,7 +147,7 @@ apt_install() {
 
 install_base_packages() {
   log "installing base packages"
-  apt_install ca-certificates curl git gnupg
+  apt_install ca-certificates curl git gnupg openssl
 }
 
 install_docker() {
@@ -224,18 +224,24 @@ uses_bundled_infra_compose() {
 
 write_env_file() {
   local env_file="${APP_DIR}/.env"
+  local db_password="$GO_RSS_UI_DB_PASSWORD"
+  local redis_password="$GO_RSS_UI_REDIS_PASSWORD"
+
+  # The bundled Compose stack still authenticates PostgreSQL and Redis.
+  # Generate unique credentials when deploying it without explicit passwords.
+  if uses_bundled_infra_compose; then
+    db_password="${db_password:-$(openssl rand -hex 32)}"
+    redis_password="${redis_password:-$(openssl rand -hex 32)}"
+  fi
+
   log "writing ${env_file}"
   cat > "$env_file" <<EOF
 GO_RSS_UI_SESSION_SECRET=${GO_RSS_UI_SESSION_SECRET}
 GO_RSS_UI_ENV=production
 GO_RSS_UI_PORT=${APP_PORT}
+GO_RSS_UI_DB_PASSWORD=${db_password}
+GO_RSS_UI_REDIS_PASSWORD=${redis_password}
 EOF
-  if ! uses_bundled_infra_compose; then
-    cat >> "$env_file" <<EOF
-GO_RSS_UI_DB_PASSWORD=${GO_RSS_UI_DB_PASSWORD}
-GO_RSS_UI_REDIS_PASSWORD=${GO_RSS_UI_REDIS_PASSWORD}
-EOF
-  fi
   chmod 0600 "$env_file"
 }
 
