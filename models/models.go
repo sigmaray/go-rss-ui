@@ -71,3 +71,10 @@ type Item struct {
 	GUID        string `gorm:"index"` // Unique identifier from feed
 	Feed        Feed   `gorm:"foreignKey:FeedID"`
 }
+
+type AppSettings struct {
+	ID                       uint `gorm:"primaryKey"`
+	FeedFetchIntervalSeconds int  `gorm:"not null;default:60"`
+	CreatedAt                time.Time
+	UpdatedAt                time.Time
+}

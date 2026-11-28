@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -58,7 +59,7 @@ func ShowInfo(c *gin.Context) {
 		{
 			Name:        "GO_RSS_UI_DATABASE_URL",
 			Value:       maskPassword(os.Getenv("GO_RSS_UI_DATABASE_URL")),
-			Description: "Complete PostgreSQL connection string (takes precedence over individual GO_RSS_UI_DB_* variables)",
+			Description: "Complete PostgreSQL connection string (takes precedence over individual GO_RSS_UI_DB_* variables). Example: host=localhost user=postgres password=secret dbname=go_rss_ui port=5432 sslmode=disable TimeZone=UTC",
 		},
 		{
 			Name:        "GO_RSS_UI_DB_HOST",
@@ -101,11 +102,6 @@ func ShowInfo(c *gin.Context) {
 			Description: "Enable/disable background feed fetching",
 		},
 		{
-			Name:        "GO_RSS_UI_BACKGROUND_FETCH_INTERVAL",
-			Value:       fmt.Sprintf("%d (default: 60)", config.GetBackgroundFetchInterval()),
-			Description: "Background feed fetch interval in seconds",
-		},
-		{
 			Name:        "GO_RSS_UI_CYPRESS",
 			Value:       getEnvValueOrDefault("GO_RSS_UI_CYPRESS", "false (default)"),
 			Description: "Enable Cypress mode (enables /tools page for testing)",
@@ -114,6 +110,11 @@ func ShowInfo(c *gin.Context) {
 			Name:        "GO_RSS_UI_PORT",
 			Value:       config.GetEnvOrDefault("GO_RSS_UI_PORT", "8082 (default)"),
 			Description: "Server port",
+		},
+		{
+			Name:        "GO_RSS_UI_REDIS_URL",
+			Value:       maskPassword(os.Getenv("GO_RSS_UI_REDIS_URL")),
+			Description: "Complete Redis connection string (takes precedence over individual GO_RSS_UI_REDIS_* variables). Example: redis://:secret@localhost:6379/0",
 		},
 		{
 			Name:        "GO_RSS_UI_REDIS_HOST",
@@ -166,6 +167,19 @@ func DumpDBStructureAdmin(c *gin.Context) {
 func maskPassword(value string) string {
 	if value == "" {
 		return "(not set)"
+	}
+	if strings.HasPrefix(value, "redis://") || strings.HasPrefix(value, "rediss://") {
+		parsed, err := url.Parse(value)
+		if err != nil {
+			return "(invalid Redis URL)"
+		}
+		if parsed.User != nil {
+			if _, hasPassword := parsed.User.Password(); hasPassword {
+				username := parsed.User.Username()
+				parsed.User = url.UserPassword(username, "***")
+				return parsed.String()
+			}
+		}
 	}
 	// Handle postgres://user:password@host format
 	if strings.HasPrefix(value, "postgres://") || strings.HasPrefix(value, "postgresql://") {

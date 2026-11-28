@@ -43,6 +43,7 @@ services:
       redis:
         condition: service_healthy
     environment:
+      GO_RSS_UI_DATABASE_URL: ${GO_RSS_UI_DATABASE_URL:-}
       GO_RSS_UI_DB_HOST: postgres
       GO_RSS_UI_DB_USER: ${GO_RSS_UI_DB_USER:-postgres}
       GO_RSS_UI_DB_PASSWORD: ${GO_RSS_UI_DB_PASSWORD:-postgres}
@@ -53,8 +54,8 @@ services:
       GO_RSS_UI_REDIS_HOST: redis
       GO_RSS_UI_REDIS_PORT: "6379"
       GO_RSS_UI_REDIS_PASSWORD: ${GO_RSS_UI_REDIS_PASSWORD:-}
+      GO_RSS_UI_REDIS_URL: ${GO_RSS_UI_REDIS_URL:-}
       GO_RSS_UI_BACKGROUND_FETCH_ENABLED: ${GO_RSS_UI_BACKGROUND_FETCH_ENABLED:-true}
-      GO_RSS_UI_BACKGROUND_FETCH_INTERVAL: ${GO_RSS_UI_BACKGROUND_FETCH_INTERVAL:-60}
       GO_RSS_UI_SESSION_SECRET: ${GO_RSS_UI_SESSION_SECRET:-local-development-session-secret}
       GO_RSS_UI_SESSION_SECURE: "0"
       GO_RSS_UI_ENV: development

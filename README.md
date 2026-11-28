@@ -199,6 +199,7 @@ The application uses environment variables for configuration. All variables use 
 - `GO_RSS_UI_DB_TIMEZONE` - PostgreSQL timezone (default: Asia/Shanghai)
 
 ### Redis Configuration
+- `GO_RSS_UI_REDIS_URL` - Complete Redis connection string (takes precedence over individual `GO_RSS_UI_REDIS_*` variables), for example `redis://:password@localhost:6379/0`
 - `GO_RSS_UI_REDIS_HOST` - Redis host (default: localhost)
 - `GO_RSS_UI_REDIS_PORT` - Redis port (default: 6379)
 - `GO_RSS_UI_REDIS_PASSWORD` - Redis password (default: empty)
@@ -213,7 +214,7 @@ The application uses environment variables for configuration. All variables use 
 
 ### Background Feed Fetching
 - `GO_RSS_UI_BACKGROUND_FETCH_ENABLED` - Enable/disable background feed fetching (default: true)
-- `GO_RSS_UI_BACKGROUND_FETCH_INTERVAL` - Interval in seconds for background fetching (default: 60)
+- Feed fetch interval is configured on the `/admin/settings` page (default: 60 seconds)
 
 ### Testing
 - `GO_RSS_UI_CYPRESS` - Enable Cypress mode for testing tools (default: false)

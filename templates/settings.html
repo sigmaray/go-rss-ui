@@ -1,0 +1,16 @@
+{{ define "content" }}
+    <div class="row">
+        <div class="col-md-6">
+            <form action="/admin/settings" method="post">
+                <div class="mb-3">
+                    <label for="feed_fetch_interval_seconds" class="form-label">Feed fetch interval (seconds)</label>
+                    <input type="number" class="form-control" id="feed_fetch_interval_seconds" name="feed_fetch_interval_seconds" min="1" value="{{ .feedFetchIntervalSeconds }}" required>
+                    <div class="form-text">How often active feeds are fetched in the background. The default is 60 seconds.</div>
+                </div>
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{{ end }}

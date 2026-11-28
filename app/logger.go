@@ -57,21 +57,21 @@ func (w *RedisLogWriter) Write(p []byte) (n int, err error) {
 func InitLogger() {
 	RedisCtx = context.Background()
 
-	// Create Redis client
-	redisAddr := config.GetRedisAddr()
-	password := config.GetRedisPassword()
-
-	opts := &redis.Options{
-		Addr: redisAddr,
+	// Create Redis client from the URL or individual settings.
+	opts, err := config.GetRedisOptions()
+	if err != nil {
+		tempLogger := zerolog.New(os.Stdout).With().
+			Timestamp().
+			Str("service", "go-rss-ui").
+			Logger()
+		tempLogger.Warn().Err(err).Msg("Failed to parse GO_RSS_UI_REDIS_URL; logging to stdout only")
+		Logger = &tempLogger
+		return
 	}
-	if password != "" {
-		opts.Password = password
-	}
-
 	RedisClient = redis.NewClient(opts)
 
 	// Test Redis connection
-	_, err := RedisClient.Ping(RedisCtx).Result()
+	_, err = RedisClient.Ping(RedisCtx).Result()
 	if err != nil {
 		RedisClient = nil
 		// If Redis is not available, log to stdout only

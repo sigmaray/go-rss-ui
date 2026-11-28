@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/joho/godotenv"
+	"github.com/redis/go-redis/v9"
 )
 
 // Load loads environment variables from .env file
@@ -76,21 +77,6 @@ func GetBackgroundFetchEnabled() bool {
 	return getBoolEnv("GO_RSS_UI_BACKGROUND_FETCH_ENABLED", true)
 }
 
-// GetBackgroundFetchInterval returns the background fetch interval in seconds
-// Returns 60 by default if the variable is not set or invalid
-func GetBackgroundFetchInterval() int {
-	value := os.Getenv("GO_RSS_UI_BACKGROUND_FETCH_INTERVAL")
-	if value == "" {
-		return 60
-	}
-	interval, err := strconv.Atoi(strings.TrimSpace(value))
-	if err != nil || interval <= 0 {
-		log.Printf("Warning: Invalid GO_RSS_UI_BACKGROUND_FETCH_INTERVAL value '%s', using default 60 seconds", value)
-		return 60
-	}
-	return interval
-}
-
 // IsCypressMode returns whether the application is running in Cypress mode
 // Returns true if GO_RSS_UI_CYPRESS environment variable is set to "true"
 func IsCypressMode() bool {
@@ -113,6 +99,17 @@ func GetRedisPort() string {
 // Returns empty string by default
 func GetRedisPassword() string {
 	return os.Getenv("GO_RSS_UI_REDIS_PASSWORD")
+}
+
+// GetRedisOptions returns connection options from GO_RSS_UI_REDIS_URL or the individual settings.
+func GetRedisOptions() (*redis.Options, error) {
+	if redisURL := os.Getenv("GO_RSS_UI_REDIS_URL"); redisURL != "" {
+		return redis.ParseURL(redisURL)
+	}
+	return &redis.Options{
+		Addr:     GetRedisAddr(),
+		Password: GetRedisPassword(),
+	}, nil
 }
 
 // GetRedisAddr returns Redis address in format "host:port"

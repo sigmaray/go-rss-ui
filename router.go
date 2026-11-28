@@ -69,6 +69,8 @@ func setupRouter() *gin.Engine {
 		admin.GET("/zerolog", handlers.ShowZerolog)
 		admin.GET("/charts", handlers.ShowChart)
 		admin.GET("/info", handlers.ShowInfo)
+		admin.GET("/settings", handlers.ShowSettings)
+		admin.POST("/settings", handlers.UpdateSettings)
 		admin.POST("/info/dump-db-structure", handlers.DumpDBStructureAdmin)
 	}
 

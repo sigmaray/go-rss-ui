@@ -8,7 +8,6 @@ import (
 
 	"github.com/mmcdole/gofeed"
 	"go-rss-ui/app"
-	"go-rss-ui/config"
 	"go-rss-ui/database"
 	"go-rss-ui/models"
 	"go-rss-ui/validation"
@@ -83,11 +82,7 @@ func ProcessSingleFeed(feedID uint) (itemsCreated, itemsUpdated int, err error) 
 }
 
 func StartBackgroundFeedFetcher() {
-	interval := config.GetBackgroundFetchInterval()
-	ticker := time.NewTicker(time.Duration(interval) * time.Second)
-	defer ticker.Stop()
-
-	app.Logger.Info().Int("interval", interval).Msg("Starting background feed fetcher")
+	app.Logger.Info().Msg("Starting background feed fetcher")
 	itemsCreated, itemsUpdated, errorsCount := ProcessAllFeeds()
 	app.Logger.Info().
 		Int("items_created", itemsCreated).
@@ -95,7 +90,21 @@ func StartBackgroundFeedFetcher() {
 		Int("errors", errorsCount).
 		Msg("Initial feed fetch completed")
 
-	for range ticker.C {
+	intervalUpdates := FeedFetchIntervalUpdates()
+	for {
+		interval := GetFeedFetchIntervalSeconds()
+		timer := time.NewTimer(time.Duration(interval) * time.Second)
+		select {
+		case <-timer.C:
+		case <-intervalUpdates:
+			if !timer.Stop() {
+				select {
+				case <-timer.C:
+				default:
+				}
+			}
+			continue
+		}
 		app.Logger.Info().Msg("Background feed fetch started")
 		itemsCreated, itemsUpdated, errorsCount = ProcessAllFeeds()
 		app.Logger.Info().
